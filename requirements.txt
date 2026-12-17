@@ -1,0 +1,20 @@
+requests
+beautifulsoup4
+python-dotenv
+playwright
+yt-dlp
+imageio-ffmpeg
+faster-whisper>=1.1.1
+opencv-python-headless
+sentence-transformers
+qdrant-client
+rank-bm25
+streamlit
+fastapi
+uvicorn
+numpy
+easyocr
+tzdata
+pymupdf
+# اختیاری: نام شخصیت‌ها و جاها (ENTITIES=1)
+# gliner2[local]

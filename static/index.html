@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جستجوی معنایی صوت و ویدیو</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#1a2033;--mut:#6a7389;--bd:#e4e8f2;--ac:#4263eb;--ac2:#7048e8;--sp:#4263eb;--vi:#f08c00;--ok:#2f9e44;--er:#e03131;--sh:0 2px 12px rgba(30,40,90,.07);--vo:#0c8599}
+@media (prefers-color-scheme:dark){:root{--bg:#0f121a;--card:#181c27;--tx:#e8ebf4;--mut:#98a2b8;--bd:#283044;--ac:#7c93ff;--ac2:#a78bfa;--sp:#7c93ff;--vi:#ffb534;--sh:none;--vo:#3bc9db}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.9 Vazirmatn,Tahoma,"Segoe UI",sans-serif}
+.hero{padding:28px 20px 40px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.hero>div{max-width:1120px;margin:auto}h1{margin:0;font-size:24px}.hero p{margin:4px 0 12px;opacity:.9}
+.chip{display:inline-block;background:rgba(255,255,255,.18);padding:1px 12px;border-radius:99px;font-size:13px;margin-inline-end:6px}
+.grid{max-width:1120px;margin:-24px auto 40px;padding:0 16px;display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;box-shadow:var(--sh);margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.search{display:flex;gap:8px}.search input{flex:1;padding:12px 16px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.search input:focus{outline:0;border-color:var(--ac)}
+button{padding:10px 20px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.5}
+button.ghost{background:transparent;color:var(--ac);border:1px solid var(--bd);padding:2px 12px;font-size:13px}
+details{margin-top:10px;font-size:14px;color:var(--mut)}details select{margin-inline-start:8px;padding:5px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.dz{display:block;border:2px dashed var(--bd);border-radius:12px;padding:22px 10px;text-align:center;color:var(--mut);cursor:pointer;font-size:14px;transition:.15s}.dz.on,.dz:hover{border-color:var(--ac);background:var(--bg)}
+.dz input{display:none}.inp{width:100%;margin-top:10px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
+.side label.ck{display:block;margin:10px 0;font-size:13px}.side button.main{width:100%}
+.job,.lib{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}.job:first-child,.lib:first-child{border:0}
+.job .t,.lib .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}.job small{color:var(--mut)}
+.sp{width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:r .8s linear infinite;flex:none}@keyframes r{to{transform:rotate(360deg)}}
+.done{color:var(--ok)}.error{color:var(--er)}.warn,.stopped{color:var(--vi)}.badge{font-size:11px;color:var(--vi);flex:none}.lib{flex-wrap:wrap}.lib .t{min-width:120px}.expbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px;font-size:13px}.mut{color:var(--mut);font-size:13px}
+.answer{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px 16px;border-inline-start:4px solid var(--ac);line-height:2.1}
+.src{display:flex;gap:12px;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;border-inline-start:4px solid var(--sp)}.src.visual{border-inline-start-color:var(--vi)}
+.ring{--p:0;width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--sp) calc(var(--p)*1%),var(--bd) 0)}
+.src.visual .ring{background:conic-gradient(var(--vi) calc(var(--p)*1%),var(--bd) 0)}
+.ring b{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:12px}
+.body{flex:1;min-width:0}.head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.tag{padding:0 10px;border-radius:99px;font-size:12px;background:color-mix(in srgb,var(--sp) 14%,transparent);color:var(--sp)}.visual .tag{background:color-mix(in srgb,var(--vi) 16%,transparent);color:var(--vi)}
+.fq{cursor:default}.fqbox{background:var(--card);color:var(--tx);max-width:760px;width:94vw;max-height:88vh;overflow:auto;border-radius:12px;padding:16px 20px;text-align:right}
+.fqbox h3{margin:14px 0 6px;font-size:15px}.fqt{width:100%;border-collapse:collapse;font-size:13px}.fqt th,.fqt td{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:right}
+.fqt td.en{color:var(--vi);cursor:pointer;font-weight:700}.fql{display:grid;gap:3px}.fqr{display:grid;grid-template-columns:140px 1fr 40px;gap:8px;align-items:center;cursor:pointer;font-size:13px}
+.fqr:hover{background:var(--bd)}.fqr .barw{background:var(--bd);border-radius:4px;height:10px}.fqr .bar{display:block;height:10px;border-radius:4px;background:linear-gradient(90deg,#818cf8,#c084fc)}
+.alx{background:none;border:0;color:var(--mut,#888);cursor:pointer;font-size:12px;padding:0 3px}.alx:hover{color:#e55}
+.verses{margin:8px 0 0}.verse{font-size:13px;border-inline-start:3px solid var(--vi);padding:4px 8px;margin:4px 0;background:rgba(127,127,127,.06)}.verse b{margin:0 6px}.verse a{font-size:12px}
+.aliases{font-size:12.5px;margin:6px 0 0;color:var(--tx)}.aliases b{color:var(--vi)}.aliases b{font-weight:700}
+.ents{font-size:12.5px;margin:6px 0 0}.ents button{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:99px;padding:0 8px;margin:2px;cursor:pointer;font:inherit}.ents button:hover{border-color:var(--vi);color:var(--vi)}
+.snip mark,.aliases mark{background:#facc15;color:#111;border-radius:3px;padding:0 2px;font-weight:700}
+.snip{color:var(--mut);font-size:13px;margin:6px 0 0;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.snip.open{display:block}
+.body a,.more{color:var(--ac);font-size:13px;cursor:pointer;margin-inline-end:12px;text-decoration:none;background:none;border:0;padding:0}
+.src img{width:100%;max-height:220px;object-fit:contain;background:var(--bg);border-radius:8px;margin-top:8px;cursor:zoom-in;border:1px solid var(--bd)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:grid;place-items:center;z-index:9;cursor:zoom-out}.lb img{max-width:94vw;max-height:92vh;border-radius:8px}
+.del{color:var(--er)!important}.lib input{flex:none}.lib .tw{flex:1;min-width:120px;display:flex;flex-direction:column;gap:2px;overflow:hidden}.lib .tw .t{flex:none;min-width:0}.lib .sum{color:var(--mut);font-size:11.5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:right}
+.jobw{border-top:1px solid var(--bd);padding:6px 0}.jobw>small{display:block}.jobw:first-child{border:0}.jobw .job{border:0}
+.bar{height:5px;background:var(--bd);border-radius:9px;overflow:hidden;margin:2px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+.bar.ind i{width:35%!important;animation:ind 1.2s ease-in-out infinite}@keyframes ind{0%{margin-inline-start:-35%}100%{margin-inline-start:100%}}
+.log{max-height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.8;white-space:pre-wrap;border:1px solid var(--bd)}
+.log div{border-bottom:1px dashed var(--bd);padding:1px 0}.log div:last-child{border:0;animation:fl .6s}@keyframes fl{from{background:color-mix(in srgb,var(--ac) 20%,transparent)}}
+.stages{font-size:13px;color:var(--mut);margin:0 0 10px;padding:0;list-style:none}.stages li:before{content:"✓ ";color:var(--ok)}.stages li:last-child:before{content:"⏳ "}
+.src.voice{border-inline-start-color:var(--vo)}.src.voice .ring{background:conic-gradient(var(--vo) calc(var(--p)*1%),var(--bd) 0)}.voice .tag{background:color-mix(in srgb,var(--vo) 16%,transparent);color:var(--vo)}
+.vmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:4px 0}.vmeta b{font-weight:600}.src audio{width:100%;height:36px;margin-top:6px}
+.filters{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}.filters.on{display:flex}
+.filters input,.filters select{padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
+.help{font-size:12.5px;color:var(--mut);line-height:1.9}.help ol{margin:4px 0;padding-inline-start:18px}
+.tierh{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:14px;font-weight:600}.tierh:first-of-type{margin-top:4px}
+.tierh i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.tierh.mid i{background:var(--ac)}.tierh.low i{background:var(--mut)}
+.tierh small{font-weight:400;color:var(--mut)}details.lowt>summary{cursor:pointer;margin-top:14px}details.lowt>summary .tierh{display:inline-flex;margin:0}
+.cleanb{font-size:12px;color:var(--mut);border:1px solid var(--bd);border-radius:99px;padding:0 8px;margin-inline-start:6px;cursor:pointer;background:none}
+.models{font-size:12.5px;margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0 12px}.models .warn{color:var(--vi)}
+details input[type=number]{width:70px;padding:4px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin-inline-start:8px}
+.stages.fin li:last-child:before{content:"✓ "}.cur:after{content:"▍";animation:bl 1s steps(2) infinite;color:var(--ac)}@keyframes bl{50%{opacity:0}}</style>
+</head>
+<body>
+<div class="hero"><div><h1>جستجوی معنایی در صوت و ویدیو</h1>
+<p>فارسی و انگلیسی، شامل جدول و تصویر داخل ویدیو و ویس‌های یک چت خصوصی</p><span class="chip" id="cnt">در حال بارگذاری...</span><span class="chip">بازیابی ترکیبی BM25 + برداری</span></div></div>
+<div class="grid">
+<main>
+ <div class="card"><h2>پرسش</h2>
+  <div class="search"><input id="q" placeholder="پرسش خود را بنویسید، مثلاً درباره یک جدول یا مثال داخل ویدیو"><button id="ask">جستجو</button></div>
+  <div class="mut" id="selinfo"></div>
+  <p><label><input type="checkbox" id="exp"> <b>گسترش پرسش با LLM</b></label> <span class="mut">(بازنویسی، ترجمه و پاسخ فرضی؛ پرسش اصلی همیشه وزن اول را دارد. حدود ۱۰ تا ۴۰ ثانیه کندتر)</span></p>
+  <details><summary>تنظیمات پیشرفته</summary><p>روش بازیابی:<select id="mode">
+   <option value="hybrid">ترکیبی BM25 + برداری (پیشنهادی)</option><option value="hybrid_rerank">ترکیبی + امتیازدهی دقیق (Reranker)</option><option value="dense">فقط برداری</option><option value="bm25">فقط BM25</option></select></p>
+   <label><input type="checkbox" id="cln" checked> نمایش متن نتایج بدون غلط املایی (رونوشت اصلی دست نمی‌خورد)</label>
+   <p>تعداد نتایج:<input type="number" id="topk" min="1" max="50" placeholder="خودکار"> <span class="mut">خالی = خودکار (کاملاً مرتبط / مرتبط / شاید مرتبط)</span></p>
+   <div>مدل هر مرحله:<div class="models" id="models">...</div></div></details>
+  <div class="filters" id="filters">فیلتر ویس‌ها: از <input type="date" id="dfrom"> تا <input type="date" id="dto">
+   فرستنده <select id="sender"><option value="">همه</option></select><button class="more" id="clrf">پاک کردن</button></div>
+  <div class="filters" id="entf">فقط بخش‌هایی که این نام را دارند: <select id="ent"><option value="">همه</option></select>
+   <span class="mut">(شخصیت‌ها و جاها با GLiNER2)</span></div></div>
+ <div id="out"></div>
+</main>
+<aside class="side">
+ <div class="card"><h2>افزودن محتوا</h2>
+  <label class="dz" id="dz"><input type="file" id="file" accept="video/*,audio/*,image/*,.pdf"><span id="fname">فایل ویدیو، صوت، عکس یا PDF را بکشید و رها کنید، یا کلیک کنید</span></label>
+  <input class="inp" id="url" placeholder="یا لینک ویدیو، لینک صفحهٔ سایت (ویدیوهایش خودکار پیدا می‌شود) یا مسیر فایل" dir="ltr" title="لینک صفحه: لینک ویدیو/صوت‌های داخل HTML با ریجکس پیدا و پردازش می‌شوند">
+  <label class="ck"><input type="checkbox" id="vis" checked> تحلیل جدول و عکس (ویدیو، عکس، PDF) با مدل تصویری</label>
+  <label class="ck"><input type="checkbox" id="hw"> دست‌نوشتهٔ فارسی (عکس یا PDF اسکن): خواندن متن با Bina-0.4-Rizeh</label>
+  <label class="ck"><input type="checkbox" id="fix"> اصلاح غلط املایی رونوشت با LLM (خیلی کند؛ با مدل ترانه معمولاً لازم نیست)</label>
+  <button class="main" id="add">شروع پردازش</button><div id="jobs" style="margin-top:10px"></div></div>
+ <div class="card"><h2>ویس‌های تلگرام (پیوی، گروه، کانال)</h2>
+  <input class="inp" id="chatpath" placeholder="مسیر پوشهٔ خروجی، مثلاً D:\Telegram Desktop\ChatExport_2026-11-19" dir="ltr">
+  <input class="inp" id="chatname" placeholder="نام چت (فقط اگر از کل حساب خروجی گرفته‌اید)">
+  <label class="ck"><input type="checkbox" id="chatfix"> رفع غلط املایی رونوشت ویس‌ها با LLM (خیلی کند؛ با مدل ترانه معمولاً لازم نیست)</label>
+  <label class="ck"><input type="checkbox" id="chatredo"> ویس‌هایی که قبلاً رونویسی شده‌اند هم دوباره رونویسی شوند (با مدل دقیق‌تر)</label>
+  <button class="main" id="addchat">رونویسی و ایندکس ویس‌ها</button>
+  <details class="help"><summary>چطور از تلگرام خروجی بگیرم؟</summary><ol>
+   <li>در Telegram Desktop همان پیوی را باز کنید ← منوی ⋮ ← Export chat history</li>
+   <li>فقط «Voice messages» (و اگر خواستید «Video messages») را تیک بزنید</li>
+   <li>Format را «Machine-readable JSON» بگذارید و Export کنید</li>
+   <li>مسیر پوشهٔ ساخته‌شده را این‌جا بدهید. دفعهٔ بعد فقط ویس‌های جدید پردازش می‌شوند.</li></ol>
+   همه‌چیز روی همین کامپیوتر می‌ماند؛ رونویسی با Whisper محلی است.</details></div>
+ <div class="card"><h2>کتابخانه <span><button class="ghost" id="clean" title="پاک کردن دانلودهای نیمه‌کاره و فایل‌هایی که به هیچ محتوایی تعلق ندارند">پاکسازی</button> <button class="ghost" onclick="loadLib()">تازه‌سازی</button></span></h2><div class="mut" id="disk"></div><div class="expbar"><button class="ghost" id="docx" title="رونوشت محتواهای تیک‌خورده (یا همه، اگر هیچ‌کدام تیک ندارد) در یک فایل Word">⬇️ خروجی Word</button><label class="ck"><input type="checkbox" id="docxt" checked> با زمان هر جمله</label><span class="mut" id="docxinfo"></span></div><div id="lib"></div></div>
+</aside></div>
+<script>
+const $=s=>document.querySelector(s);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.text()).slice(0,300));return r.json()}
+function plainMath(s){const sup="⁰¹²³⁴⁵⁶⁷⁸⁹";for(let i=0;i<4;i++)s=s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,"($1)/($2)");
+ s=s.replace(/\\sqrt\s*\{([^{}]*)\}/g,"√($1)").replace(/\^\{?(\d)\}?/g,(m,d)=>sup[d]);
+ const m={"\\times":"×","\\cdot":"·","\\div":"÷","\\leq":"≤","\\le":"≤","\\geq":"≥","\\ge":"≥","\\neq":"≠","\\approx":"≈","\\pm":"±"};
+ for(const k in m)s=s.split(k).join(m[k]);return s.replace(/\\\(|\\\)|\\\[|\\\]|\$\$/g,"").replace(/[{}]/g,"")}
+function rich(n,t){n.replaceChildren();t.split(/\*\*(.+?)\*\*/g).forEach((s,i)=>n.append(i%2?el("b","",s):document.createTextNode(s)))}
+function math(n){if(window.renderMathInElement)renderMathInElement(n,{delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true},{left:"$$",right:"$$",display:true}],throwOnError:false});else{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),ts=[];while(w.nextNode())ts.push(w.currentNode);ts.forEach(t=>t.nodeValue=plainMath(t.nodeValue))}}
+function zoom(src){const o=el("div","lb"),i=el("img");i.src=src;o.append(i);o.onclick=()=>o.remove();document.body.append(o)}
+
+const dz=$("#dz"),fi=$("#file");
+function showFile(){$("#fname").textContent=fi.files[0]?fi.files[0].name:"فایل ویدیو، صوت، عکس یا PDF را بکشید و رها کنید، یا کلیک کنید"}
+["dragover","dragenter"].forEach(e=>dz.addEventListener(e,v=>{v.preventDefault();dz.classList.add("on")}));
+["dragleave","drop"].forEach(e=>dz.addEventListener(e,v=>{v.preventDefault();dz.classList.remove("on")}));
+dz.addEventListener("drop",v=>{if(v.dataTransfer.files[0]){fi.files=v.dataTransfer.files;showFile()}});fi.onchange=showFile;
+
+$("#add").onclick=async()=>{const f=fi.files[0],b=$("#add");b.disabled=true;
+ try{let src=$("#url").value.trim();
+  if(f){b.textContent="در حال آپلود...";src=(await api("/api/upload?filename="+encodeURIComponent(f.name),{method:"POST",body:f})).path}
+  if(!src)return;
+  await api("/api/ingest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:src,visual:$("#vis").checked,fix:$("#fix").checked,handwriting:$("#hw").checked})});
+  fi.value="";$("#url").value="";showFile();poll()}
+ catch(e){alert(e.message)}finally{b.disabled=false;b.textContent="شروع پردازش"}};
+$("#addchat").onclick=async()=>{const b=$("#addchat"),p=$("#chatpath").value.trim();if(!p){alert("مسیر پوشهٔ خروجی تلگرام را وارد کنید");return}b.disabled=true;
+ try{await api("/api/ingest_chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:p,chat:$("#chatname").value.trim(),fix:$("#chatfix").checked,redo:$("#chatredo").checked})});poll()}
+ catch(e){let m=e.message;try{m=JSON.parse(m).detail||m}catch(_){}alert(m)}finally{b.disabled=false}};
+const openLog=new Set(),closedLog=new Set();let pollT;
+function mmss(t){t=t||0;return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+async function poll(){clearTimeout(pollT);let js;try{js=await api("/api/jobs?log=80")}catch(e){pollT=setTimeout(poll,3000);return}const box=$("#jobs");
+ const keep={};box.querySelectorAll(".log").forEach(l=>keep[l.dataset.id]=l.scrollHeight-l.scrollTop-l.clientHeight<30);
+ box.replaceChildren();
+ js.forEach((j,i)=>{const w=el("div","jobw"),r=el("div","job"),t=el("span","t",j.source.split(/[\\/]/).pop()),s=el("small",j.status,j.stage);s.title=j.stage;
+  if(j.status==="error"){s.textContent="خطا: "+j.stage;s.style.whiteSpace="pre-wrap"}
+  if(j.status==="warn"||j.status==="stopped")s.style.whiteSpace="pre-wrap";
+  r.append(j.status==="running"?el("div","sp"):el("span",j.status,{done:"✓",warn:"⏸",stopped:"⏹"}[j.status]||"✕"),t,el("small","mut",mmss(j.elapsed)));
+  if(j.status==="running"&&!j.cancel){const st=el("button","more del","توقف");st.title="توقف؛ پیشرفت ذخیره می‌ماند و بعداً از همین‌جا ادامه می‌یابد";
+   st.onclick=async()=>{try{await api("/api/stop/"+j.id,{method:"POST"});poll()}catch(e){alert(e.message)}};r.append(st)}
+  w.append(r,s);
+  if(j.status==="running"){const bar=el("div","bar"+(j.pct==null?" ind":"")),fill=el("i");fill.style.width=(j.pct||0)+"%";bar.append(fill);w.append(bar)}
+  if(j.log&&j.log.length){const show=!closedLog.has(j.id)&&(j.status==="running"||openLog.has(j.id)),
+   tg=el("button","more",show?"پنهان کردن متن زنده":"نمایش متن زنده ("+j.log.length+" خط)");
+   tg.onclick=()=>{if(show){closedLog.add(j.id);openLog.delete(j.id)}else{openLog.add(j.id);closedLog.delete(j.id)}poll()};
+   w.append(tg);if(show){const lg=el("div","log");lg.dataset.id=j.id;j.log.forEach(x=>lg.append(el("div","",x)));w.append(lg);
+    requestAnimationFrame(()=>{if(keep[j.id]!==false)lg.scrollTop=lg.scrollHeight})}}
+  box.append(w)});
+ if(js.some(j=>j.status==="running"))pollT=setTimeout(poll,1500);else loadLib()}
+let off=new Set(),libList=[];try{off=new Set(JSON.parse(localStorage.getItem("off")||"[]"))}catch(e){}
+const saveOff=()=>{try{localStorage.setItem("off",JSON.stringify([...off]))}catch(e){}};
+function upd(){const n=libList.filter(v=>!off.has(v.source)).length;$("#selinfo").textContent=libList.length?`جستجو در ${n} از ${libList.length} محتوا`:""}
+async function loadLib(){loadDisk();loadEnts();try{libList=await api("/api/library");const b=$("#lib");b.replaceChildren();
+ $("#cnt").textContent=libList.length+" محتوا ایندکس شده";
+ if(!libList.length){b.append(el("p","mut","هنوز محتوایی افزوده نشده است."));upd();return}
+ const top=el("div","mut"),all=el("button","more","انتخاب همه"),none=el("button","more","هیچ‌کدام");
+ all.onclick=()=>{off.clear();saveOff();loadLib()};none.onclick=()=>{libList.forEach(v=>off.add(v.source));saveOff();loadLib()};top.append(all,none);b.append(top);
+ libList.forEach(v=>{const r=el("div","lib"),ck=el("input");ck.type="checkbox";ck.checked=!off.has(v.source);
+  ck.onchange=()=>{ck.checked?off.delete(v.source):off.add(v.source);saveOff();upd()};
+  const tw=el("div","tw"),t=el("span","t",v.title||v.source);t.title=v.source+(v.orig_name?"\nاسم اصلی: "+v.orig_name:"")+(v.key?"\nفایل رونوشت: data/transcripts/"+v.key+".json":"");tw.append(t);
+  if(v.summary){const sm=el("small","sum",v.summary);sm.title=v.summary;tw.append(sm)}
+  const d=el("button","ghost del","حذف");d.onclick=()=>delItem(v);
+  const w=el("button","more","Word");w.title="خروجی Word همین مورد";w.onclick=()=>exportDocx([v.source]);
+  const wf=el("button","more","واژه‌ها");wf.title="واژه‌های پرتکرار و واژه‌های انگلیسی همین محتوا با تعداد تکرار";wf.onclick=()=>showFreq(v);
+  const info=v.status==="partial"?el("span","badge",`⏳ نیمه‌کاره تا ${mmss(v.done_sec)}${v.pct?" ("+v.pct+"٪)":""}`)
+   :v.status==="pending_index"?el("span","badge",v.kind==="chat"?`⏸ ${v.pending_voices} ویس منتظر ایندکس`:"⏸ منتظر ایندکس"):
+   el("span","mut",v.kind==="chat"?`${v.voices} ویس`:`${v.speech_chunks}·${v.visual_chunks}`);
+  r.append(ck,tw,info);
+  if(v.status==="partial"||v.status==="pending_index"){const c=el("button","more","ادامه");c.title="ادامه از جای قطع‌شده (یا فقط ایندکس، اگر رونویسی کامل است)";c.onclick=()=>resumeItem(v);r.append(c)}
+  if(v.status==="done"&&v.kind!=="chat"&&v.speech_chunks>0&&!/\.(pdf|png|jpe?g|webp|mp3|wav|m4a|ogg|opus|flac)$/i.test(v.source)){const mf=el("button","more","فریم بیشتر");
+   mf.title="تحلیل دوبارهٔ تا ۴۰ فریم ذخیره‌شدهٔ همین ویدیو با اسم انگلیسی و فارسی اشیا (بدون رونویسی دوباره؛ روی CPU هر فریم ۲۰ تا ۶۰ ثانیه)";
+   mf.onclick=async()=>{mf.disabled=true;try{await api("/api/more_frames",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:v.source,max:40})});poll()}
+    catch(e){let m=e.message;try{m=JSON.parse(m).detail||m}catch(_){}alert(m)}finally{mf.disabled=false}};r.append(mf)}
+  if(v.status==="done"&&v.kind!=="chat"&&!String(v.source).startsWith("telegram:")){const rt=el("button","more","عنوان");
+   rt.title="ساخت دوبارهٔ عنوان معنی‌دار و چکیدهٔ یک‌خطی از روی متن با هوش مصنوعی محلی (اسم معنی‌دار فایل همان می‌ماند)";
+   rt.onclick=async()=>{rt.disabled=true;rt.textContent="...";try{await api("/api/retitle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:v.source})});loadLib()}
+    catch(e){let m=e.message;try{m=JSON.parse(m).detail||m}catch(_){}alert(m);rt.disabled=false;rt.textContent="عنوان"}};r.append(rt)}
+  r.append(wf,w,d);b.append(r)});upd();loadSenders()}catch(e){}}
+async function showFreq(v){const o=el("div","lb fq"),box=el("div","fqbox");o.append(box);o.onclick=e=>{if(e.target===o)o.remove()};
+ const x=el("button","ghost","بستن");x.onclick=()=>o.remove();box.append(x,el("h2","","واژه‌های پرتکرار: "+(v.title||v.source)),el("p","mut","در حال شمارش..."));document.body.append(o);
+ try{const d=await api("/api/wordfreq?source="+encodeURIComponent(v.source)+"&n=40");box.lastChild.remove();
+  box.append(el("p","mut",`${d.total} واژه در کل · ${d.unique} واژهٔ یکتا · ${d.content_words} واژهٔ محتوایی (بدون واژه‌های ایست). روی هر واژه بزنید تا جستجو شود.`));
+  const pick=w=>{$("#q").value=w;o.remove();$("#q").focus()};
+  if(d.english.length){box.append(el("h3","","واژه‌های انگلیسی (با ترجمهٔ فارسی)"));const t=el("table","fqt");
+   const hr=el("tr");["انگلیسی","فارسی","با حروف فارسی","تکرار در گفتار","تکرار در تصویر"].forEach(h=>hr.append(el("th","",h)));t.append(hr);
+   d.english.forEach(e=>{const r=el("tr"),a=el("td","en",e.en);a.dir="ltr";a.onclick=()=>pick(e.meaning||e.en);r.append(a,el("td","",e.meaning||"—"),el("td","",e.fa||"—"),el("td","",String(e.speech)),el("td","",String(e.visual)));t.append(r)});box.append(t)}
+  box.append(el("h3","","پرتکرارترین واژه‌های گفتار"));const mx=d.words.length?d.words[0][1]:1,l=el("div","fql");
+  d.words.forEach(([w,c])=>{const r=el("div","fqr"),n=el("span","w",w),bar=el("span","bar"),k=el("span","mut",String(c));bar.style.width=Math.max(4,Math.round(100*c/mx))+"%";r.onclick=()=>pick(w);r.append(n,el("span","barw"),k);r.children[1].append(bar);l.append(r)});
+  box.append(l);if(!d.words.length)box.append(el("p","mut","متنی برای شمارش پیدا نشد."))}
+ catch(e){box.lastChild.textContent="خطا: "+e.message}}
+async function resumeItem(v){try{await api("/api/resume",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:v.source,visual:$("#vis").checked})});poll()}
+ catch(e){let m=e.message;try{m=JSON.parse(m).detail||m}catch(_){}alert(m)}}
+async function exportDocx(list){const b=$("#docx"),inf=$("#docxinfo");if(!list){const sel=libList.filter(v=>!off.has(v.source)).map(v=>v.source);list=sel.length?sel:null}
+ b.disabled=true;inf.textContent="در حال ساخت فایل Word...";
+ try{const r=await fetch("/api/export_docx",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sources:list,times:$("#docxt").checked})});
+  if(!r.ok){let m=await r.text();try{m=JSON.parse(m).detail||m}catch(_){}throw new Error(m)}
+  let name="transcripts.docx";const cd=r.headers.get("Content-Disposition")||"",mm=cd.match(/filename\*=UTF-8''([^;]+)/);if(mm)name=decodeURIComponent(mm[1]);
+  const u=URL.createObjectURL(await r.blob()),a=el("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  inf.textContent="✓ "+name}catch(e){inf.textContent="";alert(e.message)}finally{b.disabled=false}}
+$("#docx").onclick=()=>exportDocx(null);
+async function loadSenders(){const chats=libList.filter(v=>v.kind==="chat");$("#filters").classList.toggle("on",chats.length>0);
+ const sel=$("#sender"),cur=sel.value,all=new Set();
+ for(const c of chats){try{(await api("/api/senders?source="+encodeURIComponent(c.source))).forEach(x=>all.add(x))}catch(e){}}
+ sel.replaceChildren(el("option","","همه"));sel.firstChild.value="";[...all].sort().forEach(x=>{const o=el("option","",x);o.value=x;sel.append(o)});sel.value=all.has(cur)?cur:""}
+$("#clrf").onclick=()=>{$("#dfrom").value="";$("#dto").value="";$("#sender").value=""};
+async function delItem(v){if(!confirm(`«${v.title||v.source}» و همه داده‌های پردازش‌شده‌اش حذف شود؟`))return;
+ const ex=v.kind==="chat"&&confirm("فایل‌های ویس این چت در پوشهٔ Export تلگرام هم از روی دیسک پاک شوند؟");
+ try{const r=await api("/api/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:v.source,delete_export:ex})});
+  off.delete(v.source);saveOff();loadLib();alert(`حذف شد؛ ${r.freed_mb} مگابایت آزاد شد`)}catch(e){alert(e.message)}}
+async function loadDisk(){try{const d=await api("/api/storage");$("#disk").textContent=`حجم داده‌ها روی دیسک: ${d.total} مگابایت`}catch(e){}}
+$("#clean").onclick=async()=>{if(!confirm("دانلودهای نیمه‌کاره، فایل‌های آپلودی بی‌استفاده و داده‌های محتوای حذف‌شده پاک شوند؟"))return;
+ try{const r=await api("/api/cleanup",{method:"POST"});alert(`${r.files} مورد پاک شد؛ ${r.freed_mb} مگابایت آزاد شد`);loadDisk()}catch(e){alert(e.message)}};
+poll();loadLib();loadModels();loadDisk();
+async function loadEnts(){try{const d=await api("/api/entities"),sel=$("#ent"),cur=sel.value;$("#entf").classList.toggle("on",d.items.length>0);
+ sel.replaceChildren(el("option","","همه"));sel.firstChild.value="";const g={};d.items.forEach(x=>{(g[x.label_name]=g[x.label_name]||[]).push(x)});
+ for(const k in g){const og=el("optgroup");og.label=k;g[k].forEach(x=>{const o=el("option","",`${x.name} (${x.count})`);o.value=x.name;og.append(o)});sel.append(og)}
+ sel.value=cur}catch(e){}}
+function pickEnt(n){const sel=$("#ent");if(![...sel.options].some(o=>o.value===n)){const o=el("option","",n);o.value=n;sel.append(o)}sel.value=n;$("#entf").classList.add("on");sel.scrollIntoView({block:"center"})}
+async function loadModels(){const b=$("#models");try{const m=await api("/api/models");b.replaceChildren();
+ if(!m.ollama){b.append(el("span","warn","Ollama در دسترس نیست"),el("span"));}
+ m.stages.forEach(x=>{b.append(el("span","mut",x.label));const v=el("span","",x.used);v.dir="ltr";
+  if(x.installed===false){v.className="warn";v.textContent=(["rerank","whisper","voice_whisper","entities"].includes(x.stage)||(x.stage==="embed"&&x.model.startsWith("hf:")))?`${x.model} روی دیسک نیست (python download_models.py)`:(x.stage==="embed"?`${x.model} نصب نیست  (ollama pull ${x.model.replace(/^ollama:/,"")})`:`${x.model} نصب نیست → ${x.used}  (ollama pull ${x.model})`)}b.append(v)});
+ if(m.reindex_needed){b.append(el("span","warn","بانک برداری"));b.append(el("span","warn",m.reindex_needed))}
+ if(m.version){b.append(el("span","mut","نسخهٔ جستجو"));b.append(el("span","",m.version))}
+ if(m.hf_cache){b.append(el("span","mut","پوشهٔ مدل‌ها"));const c=el("span","",m.hf_cache+(m.hf_offline?"  (آفلاین؛ VPN لازم نیست)":""));c.dir="ltr";b.append(c)}}catch(e){b.textContent="—"}}
+
+$("#ask").onclick=ask;$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+const TIERS={high:"کاملاً مرتبط",mid:"مرتبط",low:"شاید مرتبط"};let snips={};
+let HL=null;   // واژه‌های پرسش برای پررنگ‌شدن در متن نتایج
+function termRe(terms){const parts=[...new Set((terms||[]).map(t=>String(t).trim()).filter(t=>t.length>=2))].sort((a,b)=>b.length-a.length)
+  .map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[اآأإ]/g,"[اآأإ]").replace(/[یيى]/g,"[یيى]").replace(/[کك]/g,"[کك]").replace(/\s+/g,"[\\s\\u200c]+"));
+ if(!parts.length)return null;try{return new RegExp("(?<![\\p{L}\\p{N}])(?:"+parts.join("|")+")","giu")}catch(e){return null}}
+function hl(n){if(!HL)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),ts=[];while(w.nextNode()){const t=w.currentNode;if(!t.parentElement.closest(".katex,mark"))ts.push(t)}
+ for(const t of ts){const v=t.nodeValue;HL.lastIndex=0;if(!HL.test(v))continue;HL.lastIndex=0;const f=document.createDocumentFragment();let i=0,m;
+  while((m=HL.exec(v))){if(!m[0])break;f.append(v.slice(i,m.index),el("mark","",m[0]));i=m.index+m[0].length}f.append(v.slice(i));t.replaceWith(f)}}
+function show(n){math(n);hl(n)}
+function renderSources(list,sum){const s=el("div","card");sum=sum||{};snips={};HL=termRe(sum.terms);
+ s.append(el("h2","",`منابع (${list.length} مورد)`));
+ if(sum.found)s.append(el("div","mut",`${sum.found} نامزد پیدا شد`+(sum.reranked?`؛ ${sum.reranked} تای اول با Reranker امتیاز دقیق گرفتند`:"")+(sum.auto===false?` · ${list.length} مورد به انتخاب شما`:" · تعداد نتایج خودکار از روی افت امتیاز")));
+ let box=s;const groups={};list.forEach(x=>{const t=x.tier||"high";(groups[t]=groups[t]||[]).push(x)});
+ for(const t of ["high","mid","low"]){const g=groups[t];if(!g)continue;
+  const h=el("div","tierh "+t);h.append(el("i"),el("span","",TIERS[t]),el("small","",`(${g.length})`));
+  if(t==="low"&&(groups.high||groups.mid)){box=el("details","lowt");const sm=el("summary");sm.append(h);box.append(sm);s.append(box)}else{box=s;s.append(h)}
+  g.forEach(x=>box.append(srcCard(x)))}
+ return s}
+function setClean(rank,txt){const sn=snips[rank];if(!sn)return;sn.dataset.raw=sn.dataset.raw||sn.textContent;sn.dataset.clean=txt;sn.textContent=txt;show(sn);
+ const b=el("button","cleanb","متن اصلی");b.title="نمایش رونوشت دست‌نخوردهٔ گفتار";
+ b.onclick=()=>{const raw=b.textContent==="متن اصلی";sn.textContent=raw?sn.dataset.raw:sn.dataset.clean;b.textContent=raw?"متن اصلاح‌شده":"متن اصلی";show(sn)};
+ sn.after(b)}
+function srcCard(x){const c=el("div","src "+x.kind),ring=el("div","ring"),b=el("b","",Math.round(x.score*100)+"٪");ring.style.setProperty("--p",Math.round(x.score*100));ring.append(b);
+  const body=el("div","body"),hd=el("div","head");
+  if(x.voice){renderVoice(c,ring,body,hd,x);return c}
+  hd.append(el("b","","#"+x.rank),el("span","tag",x.kind==="visual"?"جدول/تصویر"+(x.visual_kind?" · "+x.visual_kind:""):x.visual_kind==="handwriting"?"دست‌نوشته":x.visual_kind==="poem"?"شاهنامه":x.kind==="text"?"متن سند":"گفتار"),el("span","mut",x.place||"زمان "+x.time),el("span","mut","امتیاز ربط "+x.score.toFixed(3)));
+  const sn=el("div","snip",x.snippet),mo=el("button","more","بیشتر");snips[x.rank]=sn;mo.onclick=()=>{const o=sn.classList.toggle("open");mo.textContent=o?"کمتر":"بیشتر";
+   sn.textContent=o?(x.full||x.snippet):(sn.dataset.clean||x.snippet);show(sn)};
+  body.append(el("div","",x.title),hd,sn,mo);show(sn);
+  if(x.verses&&x.verses.length){const vb=el("div","verses");x.verses.forEach(v=>{const r=el("div","verse");
+   r.append(el("span","tag","بیت شاهنامه"),el("b","","«"+v.text+"»"),el("span","mut"," "+v.story+(v.section?" » "+v.section:"")+" · بیت "+v.n+" · تطبیق "+Math.round(v.score)+"٪ "));
+   const a=el("a","","گنجور");a.href=v.link;a.target="_blank";a.rel="noopener";r.append(a);
+   if(v.heard)r.append(el("div","mut","در رونوشت: "+v.heard));if(v.meaning)r.append(el("div","mut","معنی: "+v.meaning));vb.append(r)});body.append(vb)}
+  if(x.aliases&&x.aliases.length){const al=el("div","aliases");al.append(el("span","mut","واژه‌ها: "));
+   x.aliases.slice(0,12).forEach((a,i)=>{const sp=el("span","al");if(i)sp.append(" · ");const e=el("b","",a[1]);e.dir="ltr";
+    const no=el("button","alx","×");no.title=`«${a[0]}» اینجا فارسی است، نه ${a[1]} (از همهٔ نتیجه‌ها حذف شود)`;
+    no.onclick=async()=>{no.disabled=true;try{await api("/api/vocab_block",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fa:a[0],en:a[1]})});sp.remove()}catch(err){no.disabled=false;alert(err.message)}};
+    sp.append(e," = "+(a[2]||a[0])+(a[2]&&a[0]?" ("+a[0]+")":""),no);al.append(sp)});body.append(al);hl(al)}
+  if(x.entities&&x.entities.length){const en=el("div","ents");x.entities.forEach(g=>{en.append(el("span","mut",g.name+": "));
+   g.names.slice(0,10).forEach(n=>{const b=el("button","",n);b.title="فقط بخش‌هایی که «"+n+"» را دارند";b.onclick=()=>pickEnt(n);en.append(b)});en.append(" ")});body.append(en)}
+  if(/^https?:/.test(x.url)){const l=el("a","",x.place?"باز کردن منبع":"باز کردن در همان زمان");l.href=x.link;l.target="_blank";l.rel="noopener";body.append(l)}
+  else body.append(el("span","mut","فایل محلی · "+(x.place||"زمان "+x.time)));
+  if(x.frame_path){const im=el("img");im.src="/api/frame?path="+encodeURIComponent(x.frame_path);im.alt="فریم";im.onclick=()=>zoom(im.src);body.append(im)}
+  c.append(ring,body);return c}
+function renderVoice(c,ring,body,hd,x){const v=x.voice;
+ hd.append(el("b","","#"+x.rank),el("span","tag",v.media_type==="video_message"?"ویدیو پیام":"ویس"),el("span","mut","امتیاز ربط "+x.score.toFixed(3)));
+ const m=el("div","vmeta"),it=(k,val)=>{const s=el("span");s.append(el("span","mut",k+" "),el("b","",val));m.append(s)};
+ it("فرستنده:",v.sender+(v.forwarded_from?" (فوروارد از "+v.forwarded_from+")":""));it("تاریخ:",`${v.weekday} ${v.jalali}`);it("میلادی:",v.gregorian);it("ساعت ارسال:",v.clock);
+ it("داخل ویس:",`${x.time} تا ${x.time_end}`+(v.voice_duration?` از ${mmss(v.voice_duration)}`:""));
+ const sn=el("div","snip open",x.snippet),au=el("audio");snips[x.rank]=sn;au.controls=true;au.preload="none";au.src=x.link;
+ const pl=el("button","more","▶ پخش از ثانیهٔ "+x.time);pl.onclick=()=>{au.currentTime=v.start||0;au.play()};
+ au.addEventListener("loadedmetadata",()=>{if(au.currentTime<1&&v.start)au.currentTime=v.start},{once:true});
+ body.append(el("div","",x.title),hd,m,sn,pl,au);show(sn);c.append(ring,body)}
+async function ask(){const q=$("#q").value.trim();if(!q)return;const act=libList.filter(v=>!off.has(v.source)).map(v=>v.source);if(libList.length&&!act.length){alert("حداقل یک محتوا را در کتابخانه انتخاب کنید");return}const out=$("#out"),btn=$("#ask");btn.disabled=true;
+ const a=el("div","card"),cp=el("button","ghost","کپی"),h=el("h2","","پاسخ"),st=el("ul","stages"),ans=el("div","answer cur"),t0=Date.now();let text="";
+ cp.onclick=()=>{navigator.clipboard.writeText(text);cp.textContent="کپی شد"};h.append(cp);a.append(h,st,ans);out.replaceChildren(a);
+ const stage=t=>{st.append(el("li","",t))};stage("ارسال پرسش...");
+ try{const r=await fetch("/api/ask_stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,mode:$("#mode").value,expand:$("#exp").checked,clean:$("#cln").checked,k:parseInt($("#topk").value)||null,sources:act.length===libList.length?null:act,
+   date_from:$("#dfrom").value||null,date_to:$("#dto").value||null,sender:$("#sender").value||null,entity:$("#ent").value||null})});
+  if(!r.ok)throw new Error((await r.text()).slice(0,300));
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+   while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;const ev=JSON.parse(line);
+    if(ev.type==="stage")stage(ev.text);
+    else if(ev.type==="sources"){stage(`${ev.sources.length} سند مرتبط پیدا و رتبه‌بندی شد`);if(ev.sources.length)out.append(renderSources(ev.sources,ev.summary))}
+    else if(ev.type==="clean"){for(const r in ev.items)setClean(+r,ev.items[r])}
+    else if(ev.type==="token"){text+=ev.text;rich(ans,text)}
+    else if(ev.type==="replace"){text=ev.text;rich(ans,text)}
+    else if(ev.type==="error")throw new Error(ev.text)}}
+  st.classList.add("fin");stage(`پایان (${((Date.now()-t0)/1000).toFixed(0)} ثانیه)`);ans.classList.remove("cur");math(ans)}
+ catch(e){ans.classList.remove("cur");ans.append(el("p","error","خطا: "+e.message))}finally{btn.disabled=false}}
+</script></body></html>

@@ -1,0 +1,31 @@
+# Secrets and local settings (.env.example is kept)
+.env
+.env.*
+!.env.example
+
+# Data, vector DB, transcripts, media, logs (all local, often private or copyrighted)
+data/
+models/
+*.log
+*.mp3
+*.mp4
+*.m4a
+*.wav
+*.ogg
+*.opus
+*.pdf
+*.docx
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Backups and scratch
+*.bak
+*bak
+*.v*bak
+local_only_changes.diff
+o.textContent)

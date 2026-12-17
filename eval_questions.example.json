@@ -1,0 +1,6 @@
+[
+  {"question": "جدول مقایسهٔ دقت مدل‌ها در ویدیو چه می‌گوید؟",
+   "relevant_urls": ["https://www.youtube.com/watch?v=XXXX"], "time_range": [120, 180]},
+  {"question": "What is the definition of TF-IDF given in the lecture?",
+   "relevant_urls": ["https://example.com/lecture1.mp4"]}
+]

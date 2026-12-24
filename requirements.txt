@@ -9,6 +9,7 @@ opencv-python-headless
 sentence-transformers
 qdrant-client
 rank-bm25
+rapidfuzz>=3.14,<4
 streamlit
 fastapi
 uvicorn

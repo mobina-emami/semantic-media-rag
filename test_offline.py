@@ -87,6 +87,7 @@ llm.chat = fake_chat
 llm.chat_stream = lambda *a, temperature=None, **k: iter(re.findall(r"\S+\s*", llm.chat(*a, **k)))   # پاسخ زنده: تکه‌تکه
 
 import config, textutils, media_finder, visual_analyzer, indexer, search, evaluate
+config.ANSWER_CACHE = False                     # حافظهٔ پاسخ جدا آزموده می‌شود (پایین)
 ok = lambda c, m: print(("PASS " if c else "FAIL ") + m) or (c or sys.exit(1))
 
 # 1 textutils
@@ -1925,4 +1926,148 @@ config.BM25_STEM = False
 ok(search._bm25_toks(["شناختن"]) == ["شناختن"], "BM25_STEM=0 همان رفتار قبلی")
 config.BM25_STEM = _st
 
+# فیلتر خودکار نام‌های پرسش (ENTITY_AUTO)
+import autofilter
+def _ed(i, names, url="u1", vk="speech"):
+    return {"id": str(i), "payload": {"source_url": url, "title": url, "visual_kind": vk, "kind": "speech",
+                                      "extra": {"entities": {"person": names}, "entity_names": [normalize(n) for n in names]}}}
+from textutils import normalize
+_om, _oh = config.ENTITY_AUTO_MIN, config.ENTITY_AUTO_MIN_HITS
+config.ENTITY_AUTO_MIN, config.ENTITY_AUTO_MIN_HITS = 2, 3
+_osc = config.ENTITY_AUTO_SCOPE; config.ENTITY_AUTO_SCOPE = "chunk"
+_docs = ([_ed(i, ["سیاوش"], "pod1") for i in range(12)] + [_ed(20, ["سیاووش"], "ganjoor", "poem")]
+         + [_ed(30 + i, ["رستم", "سهراب"], "pod2") for i in range(2)] + [_ed(40 + i, ["رستم"], "pod3") for i in range(11)]
+         + [_ed(60 + i, ["تیر"], "pod4") for i in range(3)])
+autofilter._lex["n"] = -1
+_d = autofilter.detect("سیاوش چرا از آتش گذشت؟", _docs)
+ok([e["name"] for e in _d] == ["سیاوش"] and set(_d[0]["variants"]) == {"سیاوش", "سیاووش"} and _d[0]["count"] == 13,
+   f"تشخیص سیاوش و املای دیگرش (سیاووش) {_d}")
+ok(autofilter.detect("هشت تیر خدنگ", _docs) == [], "واژهٔ کم‌تکرار فقط از فهرست (تیر) فیلتر نمی‌شود")
+ok([e["name"] for e in autofilter.detect("هشت تیر خدنگ", _docs, gliner_names=["تیر"])] == ["تیر"], "همان واژه با تأیید GLiNER2 پذیرفته می‌شود")
+ok(autofilter.detect("عشق چیست؟", _docs) == [] and autofilter.plan("عشق چیست؟", _docs) is None, "پرسش بی‌نام: بدون فیلتر")
+_g = ["رستم", "سهراب"]
+_p = autofilter.plan("رستم چگونه سهراب را شناخت؟", _docs, gliner_names=_g)
+ok(_p["match"] == "some" and [e["name"] for e in _p["entities"] if e["used"]] == ["رستم"] and "سهراب" in _p["note"],
+   f"رستم و سهراب با هم کم بود: فقط نامی که بس است {_p['match']} {_p['note']}")
+config.ENTITY_AUTO_MIN_HITS = 2
+_p = autofilter.plan("رستم چگونه سهراب را شناخت؟", _docs, gliner_names=_g)
+ok(_p["match"] == "all" and _p["count"] == 2 and len(_p["groups"]) == 2, f"هر دو نام با هم (AND) {_p['match']}")
+config.ENTITY_AUTO_MIN_HITS = 50
+_p = autofilter.plan("سیاوش چرا از آتش گذشت؟", _docs)
+ok(_p["match"] == "none" and _p["groups"] == [] and "بدون فیلتر" in _p["note"], "فیلتر چیزی باقی نمی‌گذارد: جستجو بدون فیلتر")
+config.ENTITY_AUTO_MIN_HITS = 3
+_p = autofilter.plan("سیاوش چرا از آتش گذشت؟", _docs)
+ok({x["source"] for x in _p["sources"]} == {"pod1", "ganjoor"} and any(x["type"] == "شاهنامه (گنجور)" for x in _p["sources"]),
+   "منابع تیک‌خورده: پادکست و داستان شاهنامه‌ای که نام را دارند")
+ok(autofilter.count(_docs, _p["groups"], sources=["ganjoor"]) == 1, "فیلتر خودکار منابع انتخاب‌شدهٔ کاربر را هم رعایت می‌کند")
+ok(search._payload_ok(_docs[0]["payload"], filters={"entity_groups": [["سیاوش", "سیاووش"]]})
+   and not search._payload_ok(_docs[14]["payload"], filters={"entity_groups": [["سیاوش"]]}), "شرط BM25 برای گروه نام‌ها")
+ok(search._payload_ok(_docs[13]["payload"], filters={"entity_groups": [["رستم"], ["سهراب"]]})
+   and not search._payload_ok(_docs[15]["payload"], filters={"entity_groups": [["رستم"], ["سهراب"]]}), "چند گروه = همه با هم")
+_qf = search._qdrant_filter(None, {"entity_groups": [["رستم"], ["سهراب"]]})
+ok(_qf is not None and len(_qf.must) == 2, "فیلتر Qdrant: یک شرط MatchAny برای هر نام")
+# تصمیم گسترش پرسش
+_ex = config.ENTITY_SKIP_EXPAND
+ok(autofilter.decide_expand("سیاوش چرا از آتش گذشت؟", _p)[0] is False, "نام فیلتر شد و پرسش کامل است: بدون گسترش")
+ok(autofilter.decide_expand("عشق چیست؟", None)[0] is True, "پرسش کوتاه و بی‌نام: گسترش")
+ok(autofilter.decide_expand("در این درس دربارهٔ ارزیابی بازیابی چه گفته شد؟", None)[0] is False, "پرسش بلند و روشن: بدون گسترش")
+config.ENTITY_SKIP_EXPAND = False
+ok(autofilter.decide_expand("سیاوش چرا از آتش گذشت؟", _p)[0] is False and "روشن" in autofilter.decide_expand("سیاوش چرا از آتش گذشت؟", _p)[1],
+   "ENTITY_SKIP_EXPAND=0")
+config.ENTITY_SKIP_EXPAND = _ex
+# رویداد «auto» برای چیپ سایت
+_ev = search.auto_event(_p, False, "دلیل")
+ok(_ev["type"] == "auto" and _ev["applied"] and _ev["entities"][0]["name"] == "سیاوش" and _ev["sources"] and _ev["expand"] is False
+   and "سیاوش" in _ev["note"], f"رویداد چیپ فیلتر خودکار {_ev}")
+_evf = search.auto_event(_p, False, "", fallback=True)
+ok(not _evf["applied"] and _evf["sources"] == [] and "بدون فیلتر" in _evf["note"], "رویداد چیپ پس از برگشت به جستجوی بی‌فیلتر")
+ok(search.auto_on({}) == config.ENTITY_AUTO and not search.auto_on({"entities": ["رستم"]}) and not search.auto_on({"no_auto": True}),
+   "نام انتخاب‌شده دستی یا auto=false: فیلتر خودکار اجرا نمی‌شود")
+# حالت پیش‌فرض: فیلتر در سطح منبع (همهٔ بخش‌های گفتار/داستانی که از آن نام گفته)
+config.ENTITY_AUTO_SCOPE = "source"
+_docs2 = _docs + [_ed(80, [], "pod1"), _ed(81, ["آتش"], "pod1")]
+autofilter._lex["n"] = -1
+_ps = autofilter.plan("سیاوش چرا از آتش گذشت؟", _docs2)
+ok(_ps["scope"] == "source" and _ps["scope_sources"] == ["pod1"] and _ps["count"] == 14,
+   f"حالت منبع: فقط pod1 (۱۲ اشاره)؛ گنجور با یک اشاره کنار می‌رود؛ همهٔ ۱۴ بخش pod1 جستجو می‌شوند {_ps.get('scope_sources')} {_ps.get('count')}")
+ok("پادکست" in _ps["note"] and "سیاوش" in _ps["note"], f"متن چیپ حالت منبع {_ps['note']}")
+config.ENTITY_AUTO_SRC_MIN = 50
+autofilter._lex["n"] = -1
+_ps = autofilter.plan("سیاوش چرا از آتش گذشت؟", _docs2)
+ok(set(_ps["scope_sources"]) == {"pod1", "ganjoor"}, "هیچ منبعی به حد نرسید: همهٔ منابع دارای نام")
+config.ENTITY_AUTO_SRC_MIN = 2
+config.ENTITY_AUTO_SCOPE = _osc
+# پرسش «چرا»: بافت پیشین بیشتر
+ok(search.is_why("سیاوش چرا از آتش گذشت؟") and search.is_why("why did he go") and not search.is_why("رستم چگونه سهراب را شناخت؟"),
+   "تشخیص پرسش «چرا»")
+config.ENTITY_AUTO_MIN, config.ENTITY_AUTO_MIN_HITS = _om, _oh
+autofilter._lex["n"] = -1
+
+# پرسش «چرا» در دو مرحله (WHY_TWO_STAGE)
+ok(search.why_notes("[1] برای اثبات بی‌گناهی\n[2] -\n[3] ندارد\nمتن اضافه\n[4] چون سودابه تهمت زد.") ==
+   [(1, "برای اثبات بی‌گناهی"), (4, "چون سودابه تهمت زد")], "خواندن یادداشت‌های دلیل (سطر «-» و «ندارد» کنار می‌رود)")
+_calls = []
+_ochat, _ostream, _ots, _olp = llm.chat, llm.chat_stream, config.WHY_TWO_STAGE, config.LLM_PROVIDER
+config.LLM_PROVIDER = "ollama"
+llm.chat = lambda user, **kw: (_calls.append(("chat", user)), "[1] برای اثبات بی‌گناهی در برابر تهمت سودابه\n[2] -")[1]
+llm.chat_stream = lambda prompt, **kw: (_calls.append(("stream", prompt)), iter(["سیاوش برای اثبات بی‌گناهی از آتش گذشت. [1]"]))[1]
+_wh = [{"score": 1.0, "payload": {"kind": "speech", "text": "سودابه تهمت زد و سیاوش برای اثبات بی‌گناهی از آتش گذشت", "source_url": "u",
+                                  "title": "t", "start": 0, "end": 5, "language": "fa", "extra": {}}}] * 2
+config.WHY_TWO_STAGE = True
+_ev = list(search._answer_events("سیاوش چرا از آتش گذشت؟", "hybrid", _wh, False, "NF"))
+ok([c[0] for c in _calls] == ["chat", "stream"] and "Reason notes" in _calls[1][1] and "تهمت سودابه" in _calls[1][1],
+   f"پرسش «چرا»: مرحلهٔ ۱ یادداشت دلیل، مرحلهٔ ۲ پاسخ از روی یادداشت‌ها {[(c[0], c[1][:80]) for c in _calls]}")
+ok(any(e["type"] == "stage" and "دلیل‌های یافته‌شده" in e["text"] for e in _ev), "دلیل‌ها در مراحل سایت نشان داده می‌شوند")
+_calls.clear()
+list(search._answer_events("رستم چگونه سهراب را شناخت؟", "hybrid", _wh, False, "NF"))
+ok([c[0] for c in _calls] == ["stream"], "پرسش غیر «چرا»: یک مرحله")
+_calls.clear(); config.WHY_TWO_STAGE = False
+list(search._answer_events("سیاوش چرا از آتش گذشت؟", "hybrid", _wh, False, "NF"))
+ok([c[0] for c in _calls] == ["stream"], "WHY_TWO_STAGE=0: یک مرحله")
+llm.chat, llm.chat_stream, config.WHY_TWO_STAGE, config.LLM_PROVIDER = _ochat, _ostream, _ots, _olp
+
+# معیارهای ارزیابی (ir_eval.py) با عددهای دستی
+import ir_eval as _ie
+_m = _ie.metrics(["a", "x", "b", "y", "z", "c"], {"a": 2, "b": 1, "c": 1, "d": 2})
+ok(_m["hit5"] == 1.0 and abs(_m["p5"] - 0.4) < 1e-9 and abs(_m["r10"] - 0.75) < 1e-9 and _m["mrr"] == 1.0,
+   "HitRate@5=1، P@5=0.4، Recall@10=3/4 (مرتبطِ داوری‌شده‌ای که پیدا نشد هم در مخرج)، MRR=1")
+ok(abs(_m["ap"] - (1 + 2 / 3 + 3 / 6) / 4) < 1e-9, "MAP: (1 + 2/3 + 3/6) / 4")
+_ideal = 3 + 3 / math.log2(3) + 1 / 2 + 1 / math.log2(5)
+ok(abs(_m["ndcg5"] - 3.5 / _ideal) < 1e-9, "nDCG@5: ایده‌آل از همهٔ مرتبط‌های داوری‌شده (۲،۲،۱،۱)، نه فقط پیدا شده‌ها")
+_m = _ie.metrics(["x", "y", "a"], {"a": 1})
+ok(_m["hit5"] == 1 and abs(_m["mrr"] - 1 / 3) < 1e-9 and abs(_m["ap"] - 1 / 3) < 1e-9 and _m["r10"] == 1, "مرتبط در رتبهٔ ۳")
+ok(_ie.metrics(["x"], {})["ndcg5"] == 0 and _ie.metrics(["x"], {"x": 0})["hit5"] == 0, "بی مرتبط: صفر")
+ok(_ie.key({"source_url": "https://ganjoor.net/ferdousi/shahname/sohrab", "extra": {"seq": 7}}) == "gj:sohrab#7"
+   and _ie.key({"source_url": "D:\\x\\uploads\\ab12_CD 05 - Track 2.mp3", "start": 1166.1}) == "CD 05 - Track 2.mp3@1166"
+   and _ie.key({"source_url": "C:\\a\\b.pdf", "extra": {"seq": 3}}) == "book#3", "کلید پایدار هر بخش")
+# بررسی ارجاع‌ها (check_citations)
+_ex = ["[1] سهراب پسر رستم بود و مادرش تهمینه نام داشت", "[2] رستم مهره را بر بازوی سهراب دید و او را شناخت",
+       "[3] چنین گفت: «بدو گفت کز تو بپرسم سخن / همه هرچه پرسم تو پاسخ بکن»"]
+_t, _n = search.check_citations("رستم سهراب را از مهرهٔ روی بازویش شناخت [1].", _ex)
+ok("[2]" in _t and "[1]" not in _t and _n, f"ارجاع نادرست به بخشی که ادعا در آن است درست شد: {_t}")
+_t, _n = search.check_citations("مادر سهراب تهمینه بود [1].", _ex)
+ok(_t == "مادر سهراب تهمینه بود [1]." and not _n, "ارجاع درست دست نمی‌خورد")
+_t, _n = search.check_citations("رستم گفت «بدو گفت کز تو بپرسم سخن» [1]. مادر سهراب تهمینه بود [1].", _ex)
+ok("[3]" in _t and "تهمینه بود [1]" in _t, f"بیت به بخشی ارجاع داده شد که بیت در آن است: {_t}")
+_t, _n = search.check_citations("مادر سهراب تهمینه بود [1]. اسفندیار در هفت‌خان سیمرغ را کشت و جام‌جم را یافت [2].", _ex)
+ok("اسفندیار" not in _t and "تهمینه" in _t and _n, f"ادعایی که در هیچ بخشی نیست برداشته شد: {_t}")
+_t, _n = search.check_citations("سهراب گفت «ای پدر من از جهان سیر گشته‌ام امروز» [3].", _ex)
+ok("«" not in _t and _n, f"نقل‌قول ساختگی برداشته شد: {_t}")
+
+# حافظهٔ پاسخ (ANSWER_CACHE)
+_calls.clear()
+_ochat, _ostream, _olp, _oret = llm.chat, llm.chat_stream, config.LLM_PROVIDER, search.retrieve
+config.LLM_PROVIDER, config.ANSWER_CACHE = "ollama", True
+llm.chat_stream = lambda prompt, **kw: (_calls.append("stream"), iter(["مادر سهراب تهمینه بود. [1]"]))[1]
+search.retrieve = lambda *a, **kw: [{"id": "1", "score": 1.0, "payload": {"kind": "speech", "text": _ex[0][4:], "source_url": "u",
+                                     "title": "t", "start": 0, "end": 5, "language": "fa", "extra": {}}}]
+_q = "مادر سهراب که بود؟ (آزمون حافظه)"
+_a1 = search.answer(_q, "hybrid", 5, False, filters={"no_auto": True})
+_a2 = search.answer(_q, "hybrid", 5, False, filters={"no_auto": True})
+ok(_calls == ["stream"] and _a1["answer"] == _a2["answer"] and _a2["sources"], "پرسش تکراری از حافظه (LLM فقط یک بار)")
+config.ANSWER_CTX += 1
+search.answer(_q, "hybrid", 5, False, filters={"no_auto": True})
+ok(_calls == ["stream", "stream"], "با تغییر تنظیمات، حافظه باطل می‌شود")
+config.ANSWER_CTX -= 1
+llm.chat, llm.chat_stream, config.LLM_PROVIDER, search.retrieve, config.ANSWER_CACHE = _ochat, _ostream, _olp, _oret, False
 print("\nهمه تست‌ها گذشت")

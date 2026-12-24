@@ -61,6 +61,10 @@ details{margin-top:10px;font-size:14px;color:var(--mut)}details select{margin-in
 .src.voice{border-inline-start-color:var(--vo)}.src.voice .ring{background:conic-gradient(var(--vo) calc(var(--p)*1%),var(--bd) 0)}.voice .tag{background:color-mix(in srgb,var(--vo) 16%,transparent);color:var(--vo)}
 .vmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:4px 0}.vmeta b{font-weight:600}.src audio{width:100%;height:36px;margin-top:6px}
 .filters{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}.filters.on{display:flex}
+.autof{padding:10px 14px}.autotop{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--vi);color:var(--vi);border-radius:99px;padding:2px 4px 2px 12px;font-size:13px}
+.fchip button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;padding:0 6px}.fgrp{font-weight:bold;font-size:12px;margin-top:6px}
+.fsrc{display:block;font-size:13px}.libgrp>summary{cursor:pointer;padding:7px 0;font-size:13px}.libgrp .lib{padding-inline-start:14px}
 .filters input,.filters select{padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
 .help{font-size:12.5px;color:var(--mut);line-height:1.9}.help ol{margin:4px 0;padding-inline-start:18px}
 .tierh{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:14px;font-weight:600}.tierh:first-of-type{margin-top:4px}
@@ -79,10 +83,12 @@ details input[type=number]{width:70px;padding:4px 6px;border:1px solid var(--bd)
  <div class="card"><h2>پرسش</h2>
   <div class="search"><input id="q" placeholder="پرسش خود را بنویسید، مثلاً درباره یک جدول یا مثال داخل ویدیو"><button id="ask">جستجو</button></div>
   <div class="mut" id="selinfo"></div>
-  <p><label><input type="checkbox" id="exp"> <b>گسترش پرسش با LLM</b></label> <span class="mut">(بازنویسی، ترجمه و پاسخ فرضی؛ پرسش اصلی همیشه وزن اول را دارد. حدود ۱۰ تا ۴۰ ثانیه کندتر)</span></p>
+  <p><b>گسترش پرسش با LLM:</b> <select id="exp"><option value="auto">خودکار (سیستم تصمیم می‌گیرد)</option><option value="1">همیشه</option><option value="0">هرگز</option></select>
+   <span class="mut">(بازنویسی، ترجمه و پاسخ فرضی؛ حدود ۱۰ تا ۴۰ ثانیه کندتر. خودکار: پرسش کوتاه و بی‌نام گسترش می‌یابد؛ پرسشی که نام مشخص دارد نه)</span></p>
+  <p><label><input type="checkbox" id="autof" checked> <b>فیلتر خودکار نام‌ها</b></label> <span class="mut">(نام شخصیت یا جای آمده در پرسش، مثلاً سیاوش، با GLiNER2 پیدا می‌شود و فقط در گفتارها و داستان‌هایی که از آن نام گفته‌اند جستجو می‌شود)</span></p>
   <details><summary>تنظیمات پیشرفته</summary><p>روش بازیابی:<select id="mode">
-   <option value="hybrid">ترکیبی BM25 + برداری (پیشنهادی)</option><option value="hybrid_rerank">ترکیبی + امتیازدهی دقیق (Reranker)</option><option value="dense">فقط برداری</option><option value="bm25">فقط BM25</option></select></p>
-   <label><input type="checkbox" id="cln" checked> نمایش متن نتایج بدون غلط املایی (رونوشت اصلی دست نمی‌خورد)</label>
+   <option value="hybrid">ترکیبی BM25 + برداری (پیشنهادی)</option><option value="hybrid_rerank" id="opt-rerank" hidden>ترکیبی + امتیازدهی دقیق (Reranker، کند: حدود ۲۰ ثانیه بیشتر)</option><option value="dense">فقط برداری</option><option value="bm25">فقط BM25</option></select></p>
+   <label><input type="checkbox" id="cln"> نمایش متن نتایج بدون غلط املایی (رونوشت اصلی دست نمی‌خورد)</label>
    <p>تعداد نتایج:<input type="number" id="topk" min="1" max="50" placeholder="خودکار"> <span class="mut">خالی = خودکار (کاملاً مرتبط / مرتبط / شاید مرتبط)</span></p>
    <div>مدل هر مرحله:<div class="models" id="models">...</div></div></details>
   <div class="filters" id="filters">فیلتر ویس‌ها: از <input type="date" id="dfrom"> تا <input type="date" id="dto">
@@ -169,6 +175,11 @@ async function loadLib(){loadDisk();loadEnts();try{libList=await api("/api/libra
  if(!libList.length){b.append(el("p","mut","هنوز محتوایی افزوده نشده است."));upd();return}
  const top=el("div","mut"),all=el("button","more","انتخاب همه"),none=el("button","more","هیچ‌کدام");
  all.onclick=()=>{off.clear();saveOff();loadLib()};none.onclick=()=>{libList.forEach(v=>off.add(v.source));saveOff();loadLib()};top.append(all,none);b.append(top);
+ const gj=libList.filter(v=>String(v.source).startsWith("https://ganjoor.net/"));let gbox=null;
+ if(gj.length){gbox=el("details","libgrp");const sm=el("summary"),gc=el("input");gc.type="checkbox";const on=gj.filter(v=>!off.has(v.source)).length;
+  gc.checked=on===gj.length;gc.indeterminate=on>0&&on<gj.length;gc.onclick=e=>e.stopPropagation();
+  gc.onchange=()=>{gj.forEach(v=>gc.checked?off.delete(v.source):off.add(v.source));saveOff();loadLib()};
+  sm.append(gc,el("b",""," شاهنامه (گنجور)"),el("span","mut",` ${on} از ${gj.length} داستان`));gbox.append(sm);b.append(gbox)}
  libList.forEach(v=>{const r=el("div","lib"),ck=el("input");ck.type="checkbox";ck.checked=!off.has(v.source);
   ck.onchange=()=>{ck.checked?off.delete(v.source):off.add(v.source);saveOff();upd()};
   const tw=el("div","tw"),t=el("span","t",v.title||v.source);t.title=v.source+(v.orig_name?"\nاسم اصلی: "+v.orig_name:"")+(v.key?"\nفایل رونوشت: data/transcripts/"+v.key+".json":"");tw.append(t);
@@ -189,7 +200,24 @@ async function loadLib(){loadDisk();loadEnts();try{libList=await api("/api/libra
    rt.title="ساخت دوبارهٔ عنوان معنی‌دار و چکیدهٔ یک‌خطی از روی متن با هوش مصنوعی محلی (اسم معنی‌دار فایل همان می‌ماند)";
    rt.onclick=async()=>{rt.disabled=true;rt.textContent="...";try{await api("/api/retitle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:v.source})});loadLib()}
     catch(e){let m=e.message;try{m=JSON.parse(m).detail||m}catch(_){}alert(m);rt.disabled=false;rt.textContent="عنوان"}};r.append(rt)}
-  r.append(wf,w,d);b.append(r)});upd();loadSenders()}catch(e){}}
+  r.append(wf,w,d);(gbox&&String(v.source).startsWith("https://ganjoor.net/")?gbox:b).append(r)});upd();loadSenders()}catch(e){}}
+function renderAuto(ev,q){if(!ev.entities&&!ev.expand_reason)return null;const c=el("div","card autof");
+ const top=el("div","autotop");
+ if(ev.applied){const used=ev.entities.filter(e=>e.used!==false);
+  used.forEach(e=>{const ch=el("span","fchip",`فیلتر خودکار: ${e.name}`),x=el("button","",'×');x.title="برداشتن این فیلتر و جستجوی دوباره بدون آن";
+   x.onclick=()=>{const rest=used.filter(u=>u!==e).map(u=>u.name);rest.length?ask({entity:rest.join("،"),auto:false}):ask({auto:false})};ch.append(x);top.append(ch)});
+  top.append(el("span","mut",` ${ev.note} — ${ev.count} بخش${ev.seconds!=null?` · تشخیص در ${ev.seconds} ثانیه`:""}`))}
+ else if(ev.entities&&ev.entities.length)top.append(el("span","mut","🏷 "+ev.note));
+ c.append(top);
+ if(ev.expand_reason)c.append(el("div","mut","🧭 "+ev.expand_reason));
+ if(ev.applied&&ev.sources&&ev.sources.length){const d=el("details"),s=el("summary","",`منابعی که این نام را دارند (${ev.sources.length}) — تیک‌خورده‌ها جستجو شدند`);d.append(s);
+  const by={};ev.sources.forEach(x=>{(by[x.type]=by[x.type]||[]).push(x)});const cks=[];
+  for(const t in by){d.append(el("div","fgrp",t));by[t].forEach(x=>{const l=el("label","fsrc"),ck=el("input");ck.type="checkbox";ck.checked=true;ck.value=x.source;cks.push(ck);
+   l.append(ck,document.createTextNode(` ${x.title} (${x.count})`));d.append(l)})}
+  const go=el("button","more","جستجوی دوباره فقط در منابع تیک‌خورده");
+  go.onclick=()=>{const src=cks.filter(k=>k.checked).map(k=>k.value);if(!src.length){alert("حداقل یک منبع را تیک بزنید");return}
+   ask({sources:src})};d.append(go);c.append(d)}
+ return c}
 async function showFreq(v){const o=el("div","lb fq"),box=el("div","fqbox");o.append(box);o.onclick=e=>{if(e.target===o)o.remove()};
  const x=el("button","ghost","بستن");x.onclick=()=>o.remove();box.append(x,el("h2","","واژه‌های پرتکرار: "+(v.title||v.source)),el("p","mut","در حال شمارش..."));document.body.append(o);
  try{const d=await api("/api/wordfreq?source="+encodeURIComponent(v.source)+"&n=40");box.lastChild.remove();
@@ -230,7 +258,7 @@ async function loadEnts(){try{const d=await api("/api/entities"),sel=$("#ent"),c
  for(const k in g){const og=el("optgroup");og.label=k;g[k].forEach(x=>{const o=el("option","",`${x.name} (${x.count})`);o.value=x.name;og.append(o)});sel.append(og)}
  sel.value=cur}catch(e){}}
 function pickEnt(n){const sel=$("#ent");if(![...sel.options].some(o=>o.value===n)){const o=el("option","",n);o.value=n;sel.append(o)}sel.value=n;$("#entf").classList.add("on");sel.scrollIntoView({block:"center"})}
-async function loadModels(){const b=$("#models");try{const m=await api("/api/models");b.replaceChildren();
+async function loadModels(){const b=$("#models");try{const m=await api("/api/models");{const rr=m.find(x=>x.stage=="rerank"),on=!!(rr&&rr.model!="خاموش"),o=$("#opt-rerank");if(o){o.hidden=!on;if(!on&&$("#mode").value=="hybrid_rerank")$("#mode").value="hybrid";}}b.replaceChildren();
  if(!m.ollama){b.append(el("span","warn","Ollama در دسترس نیست"),el("span"));}
  m.stages.forEach(x=>{b.append(el("span","mut",x.label));const v=el("span","",x.used);v.dir="ltr";
   if(x.installed===false){v.className="warn";v.textContent=(["rerank","whisper","voice_whisper","entities"].includes(x.stage)||(x.stage==="embed"&&x.model.startsWith("hf:")))?`${x.model} روی دیسک نیست (python download_models.py)`:(x.stage==="embed"?`${x.model} نصب نیست  (ollama pull ${x.model.replace(/^ollama:/,"")})`:`${x.model} نصب نیست → ${x.used}  (ollama pull ${x.model})`)}b.append(v)});
@@ -292,17 +320,18 @@ function renderVoice(c,ring,body,hd,x){const v=x.voice;
  const pl=el("button","more","▶ پخش از ثانیهٔ "+x.time);pl.onclick=()=>{au.currentTime=v.start||0;au.play()};
  au.addEventListener("loadedmetadata",()=>{if(au.currentTime<1&&v.start)au.currentTime=v.start},{once:true});
  body.append(el("div","",x.title),hd,m,sn,pl,au);show(sn);c.append(ring,body)}
-async function ask(){const q=$("#q").value.trim();if(!q)return;const act=libList.filter(v=>!off.has(v.source)).map(v=>v.source);if(libList.length&&!act.length){alert("حداقل یک محتوا را در کتابخانه انتخاب کنید");return}const out=$("#out"),btn=$("#ask");btn.disabled=true;
+async function ask(o){o=o&&!o.target?o:{};const q=$("#q").value.trim();if(!q)return;const act=o.sources||libList.filter(v=>!off.has(v.source)).map(v=>v.source);if(libList.length&&!act.length){alert("حداقل یک محتوا را در کتابخانه انتخاب کنید");return}const out=$("#out"),btn=$("#ask");btn.disabled=true;
  const a=el("div","card"),cp=el("button","ghost","کپی"),h=el("h2","","پاسخ"),st=el("ul","stages"),ans=el("div","answer cur"),t0=Date.now();let text="";
  cp.onclick=()=>{navigator.clipboard.writeText(text);cp.textContent="کپی شد"};h.append(cp);a.append(h,st,ans);out.replaceChildren(a);
  const stage=t=>{st.append(el("li","",t))};stage("ارسال پرسش...");
- try{const r=await fetch("/api/ask_stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,mode:$("#mode").value,expand:$("#exp").checked,clean:$("#cln").checked,k:parseInt($("#topk").value)||null,sources:act.length===libList.length?null:act,
-   date_from:$("#dfrom").value||null,date_to:$("#dto").value||null,sender:$("#sender").value||null,entity:$("#ent").value||null})});
+ try{const r=await fetch("/api/ask_stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,mode:$("#mode").value,expand:{auto:"auto","1":true,"0":false}[$("#exp").value],clean:$("#cln").checked,k:parseInt($("#topk").value)||null,sources:act.length===libList.length?null:act,
+   date_from:$("#dfrom").value||null,date_to:$("#dto").value||null,sender:$("#sender").value||null,entity:o.entity||$("#ent").value||null,auto:o.auto===false||!$("#autof").checked?false:null})});
   if(!r.ok)throw new Error((await r.text()).slice(0,300));
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
    while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;const ev=JSON.parse(line);
     if(ev.type==="stage")stage(ev.text);
+    else if(ev.type==="auto"){const ab=renderAuto(ev,q);if(ab)a.after(ab)}
     else if(ev.type==="sources"){stage(`${ev.sources.length} سند مرتبط پیدا و رتبه‌بندی شد`);if(ev.sources.length)out.append(renderSources(ev.sources,ev.summary))}
     else if(ev.type==="clean"){for(const r in ev.items)setClean(+r,ev.items[r])}
     else if(ev.type==="token"){text+=ev.text;rich(ans,text)}

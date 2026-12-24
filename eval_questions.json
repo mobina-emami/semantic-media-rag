@@ -1,0 +1,352 @@
+[
+ {
+  "id": "w01",
+  "type": "who_what",
+  "question": "رستم چگونه سهراب را شناخت؟",
+  "expected": "از مهره (بازوبندی) که بر بازوی سهراب بود",
+  "split": "tune"
+ },
+ {
+  "id": "w02",
+  "type": "who_what",
+  "question": "مادر سهراب که بود؟",
+  "expected": "تهمینه، دختر شاه سمنگان",
+  "split": "test"
+ },
+ {
+  "id": "w03",
+  "type": "who_what",
+  "question": "سیمرغ زال را کجا پرورش داد؟",
+  "expected": "در کوه البرز",
+  "split": "tune"
+ },
+ {
+  "id": "w04",
+  "type": "who_what",
+  "question": "پدر زال که بود؟",
+  "expected": "سام نریمان",
+  "split": "test"
+ },
+ {
+  "id": "w05",
+  "type": "who_what",
+  "question": "چه کسی بر شانه‌های ضحاک بوسه زد و از آنجا مار رویید؟",
+  "expected": "ابلیس (اهریمن)",
+  "split": "tune"
+ },
+ {
+  "id": "w06",
+  "type": "who_what",
+  "question": "چه کسی ضحاک را در کوه دماوند به بند کشید؟",
+  "expected": "فریدون",
+  "split": "test"
+ },
+ {
+  "id": "w07",
+  "type": "who_what",
+  "question": "کاوه آهنگر در برابر ضحاک چه کرد؟",
+  "expected": "بر ضحاک شورید و چرم آهنگری را درفش کرد",
+  "split": "tune"
+ },
+ {
+  "id": "w08",
+  "type": "who_what",
+  "question": "جمشید چه هنرها و پیشه‌هایی به مردم آموخت؟",
+  "expected": "ساختن جنگ‌افزار، رشتن و بافتن، طبقه‌بندی مردم و...",
+  "split": "test"
+ },
+ {
+  "id": "w09",
+  "type": "who_what",
+  "question": "رودابه دختر چه کسی بود؟",
+  "expected": "مهراب کابلی",
+  "split": "tune"
+ },
+ {
+  "id": "w10",
+  "type": "who_what",
+  "question": "سودابه دختر کدام پادشاه بود؟",
+  "expected": "شاه هاماوران",
+  "split": "test"
+ },
+ {
+  "id": "w11",
+  "type": "who_what",
+  "question": "کاووس در مازندران به چه گرفتاری دچار شد؟",
+  "expected": "به دست دیو سپید کور و دربند شد",
+  "split": "tune"
+ },
+ {
+  "id": "w12",
+  "type": "who_what",
+  "question": "رستم برای رهایی کاووس از مازندران از چه راهی رفت؟",
+  "expected": "از راه هفت خان",
+  "split": "test"
+ },
+ {
+  "id": "w13",
+  "type": "who_what",
+  "question": "اسفندیار از کجای تنش آسیب‌پذیر بود؟",
+  "expected": "از چشم",
+  "split": "tune"
+ },
+ {
+  "id": "w14",
+  "type": "who_what",
+  "question": "رستم با چه چیزی اسفندیار را از پای درآورد؟",
+  "expected": "با تیر گز در چشم او",
+  "split": "test"
+ },
+ {
+  "id": "w15",
+  "type": "who_what",
+  "question": "چه کسی راه کشتن اسفندیار را به رستم آموخت؟",
+  "expected": "سیمرغ",
+  "split": "tune"
+ },
+ {
+  "id": "w16",
+  "type": "who_what",
+  "question": "سیاوش در توران با چه کسانی ازدواج کرد؟",
+  "expected": "جریره دختر پیران و فرنگیس دختر افراسیاب",
+  "split": "test"
+ },
+ {
+  "id": "w17",
+  "type": "who_what",
+  "question": "چه کسی به فرمان افراسیاب سر سیاوش را برید؟",
+  "expected": "گروی زره",
+  "split": "tune"
+ },
+ {
+  "id": "w18",
+  "type": "who_what",
+  "question": "بهمن برای چه کاری نزد رستم آمد؟",
+  "expected": "پیام اسفندیار را آورد",
+  "split": "test"
+ },
+ {
+  "id": "w19",
+  "type": "who_what",
+  "question": "فردوسی شاهنامه را با ستایش چه چیزی آغاز می‌کند؟",
+  "expected": "ستایش خداوند جان و خرد",
+  "split": "tune"
+ },
+ {
+  "id": "w20",
+  "type": "who_what",
+  "question": "نام اسب رستم چه بود؟",
+  "expected": "رخش",
+  "split": "test"
+ },
+ {
+  "id": "y01",
+  "type": "why",
+  "question": "سیاوش چرا از آتش گذشت؟",
+  "expected": "برای اثبات بی‌گناهی در برابر تهمت سودابه",
+  "split": "tune"
+ },
+ {
+  "id": "y02",
+  "type": "why",
+  "question": "چرا سیاوش به توران رفت؟",
+  "expected": "کاووس از او خواست پیمان آشتی را بشکند و گروگان‌ها را بفرستد؛ نخواست پیمان‌شکن شود",
+  "split": "test"
+ },
+ {
+  "id": "y03",
+  "type": "why",
+  "question": "چرا اسفندیار به جنگ رستم رفت؟",
+  "expected": "گشتاسپ شرط تاج و تخت را به بند کشیدن رستم گذاشت",
+  "split": "tune"
+ },
+ {
+  "id": "y04",
+  "type": "why",
+  "question": "چرا جمشید فره ایزدی را از دست داد؟",
+  "expected": "از خودبینی و منی کردن و ناسپاسی به یزدان",
+  "split": "test"
+ },
+ {
+  "id": "y05",
+  "type": "why",
+  "question": "چرا سام فرزندش زال را رها کرد؟",
+  "expected": "چون زال با موی سپید زاده شد",
+  "split": "tune"
+ },
+ {
+  "id": "y06",
+  "type": "why",
+  "question": "چرا کاووس به مازندران لشکر کشید؟",
+  "expected": "دیوی در جامهٔ رامشگر زیبایی مازندران را برایش ستود",
+  "split": "test"
+ },
+ {
+  "id": "y07",
+  "type": "why",
+  "question": "چرا فریدون ضحاک را نکشت؟",
+  "expected": "سروش گفت او را نکشد و در دماوند ببندد",
+  "split": "tune"
+ },
+ {
+  "id": "y08",
+  "type": "why",
+  "question": "چرا رستم تن به بند اسفندیار نداد؟",
+  "expected": "بند را ننگ می‌دانست",
+  "split": "test"
+ },
+ {
+  "id": "y09",
+  "type": "why",
+  "question": "چرا منوچهر با پیوند زال و رودابه مخالف بود؟",
+  "expected": "رودابه از نژاد ضحاک بود",
+  "split": "tune"
+ },
+ {
+  "id": "y10",
+  "type": "why",
+  "question": "چرا سودابه به سیاوش تهمت زد؟",
+  "expected": "سیاوش عشق او را نپذیرفت",
+  "split": "test"
+ },
+ {
+  "id": "g01",
+  "type": "general",
+  "question": "فلسفهٔ شاهنامه و پیام اصلی فردوسی چیست؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "g02",
+  "type": "general",
+  "question": "جایگاه زنان در شاهنامه چگونه است؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "g03",
+  "type": "general",
+  "question": "تفاوت بخش اساطیری و بخش پهلوانی شاهنامه چیست؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "g04",
+  "type": "general",
+  "question": "براعت استهلال در آغاز داستان‌های شاهنامه یعنی چه؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "g05",
+  "type": "general",
+  "question": "آیین خواستگاری و ازدواج در شاهنامه چگونه بوده است؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "g06",
+  "type": "general",
+  "question": "پهلوانان رویین‌تن در افسانه‌های ملت‌ها چه ویژگی مشترکی دارند؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "g07",
+  "type": "general",
+  "question": "فره ایزدی چیست و چه کسانی آن را دارند؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "g08",
+  "type": "general",
+  "question": "کین‌خواهی و انتقام در شاهنامه چه نقشی دارد؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "g09",
+  "type": "general",
+  "question": "پیشگویی و ستاره‌شناسی در داستان‌های شاهنامه چه نقشی دارد؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "g10",
+  "type": "general",
+  "question": "اندوه و تنهایی پهلوان در پایان زندگی‌اش چگونه تصویر شده است؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "n01",
+  "type": "negative",
+  "question": "پایتخت ژاپن کدام شهر است؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "n02",
+  "type": "negative",
+  "question": "فرمول نسبیت انیشتین چیست؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "n03",
+  "type": "negative",
+  "question": "بهترین زمان کاشت گوجه‌فرنگی چه موقع است؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "n04",
+  "type": "negative",
+  "question": "خیام دربارهٔ گذر عمر چه گفته است؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "n05",
+  "type": "negative",
+  "question": "قانون آفساید در فوتبال چیست؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "n06",
+  "type": "negative",
+  "question": "چگونه کامپیوتر را به اینترنت وصل کنیم؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "n07",
+  "type": "negative",
+  "question": "دستور پخت قورمه‌سبزی چیست؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "n08",
+  "type": "negative",
+  "question": "ساختار DNA چگونه کشف شد؟",
+  "expected": "",
+  "split": "test"
+ },
+ {
+  "id": "n09",
+  "type": "negative",
+  "question": "فتوسنتز در گیاهان چگونه انجام می‌شود؟",
+  "expected": "",
+  "split": "tune"
+ },
+ {
+  "id": "n10",
+  "type": "negative",
+  "question": "طرز تهیهٔ پیتزا چیست؟",
+  "expected": "",
+  "split": "test"
+ }
+]

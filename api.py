@@ -37,7 +37,8 @@ class Ingest(BaseModel):
 class Ask(BaseModel):
     question: str
     mode: str = "hybrid"             # v4.13: ترکیبی بدون گسترش (دقیق‌تر و ۴۰ ثانیه سریع‌تر در آزمون سرتاسری)
-    expand: bool = False
+    expand: bool | str = False      # true / false / "auto" (سیستم خودش تصمیم می‌گیرد: پرسش کوتاه بی‌نام => گسترش، نام فیلترشده => بدون گسترش)
+    auto: bool | None = None         # فیلتر خودکار نام‌های پرسش (GLiNER2)؛ None = ENTITY_AUTO در .env ، false = خاموش برای همین پرسش
     sources: list[str] | None = None
     date_from: str | None = None   # YYYY-MM-DD (به وقت ایران) — فقط ویس‌های چت
     date_to: str | None = None
@@ -45,6 +46,9 @@ class Ask(BaseModel):
     entity: str | None = None      # فقط بخش‌هایی که این نام (شخصیت/جا، GLiNER2) را دارند
     k: int | None = None           # تعداد نتایج؛ خالی/۰ = خودکار (سه دسته: کاملاً مرتبط / مرتبط / شاید مرتبط)
     clean: bool | None = None      # متن نمایشی نتایج با LLM تمیز شود (پیش‌فرض: CLEAN_TEXT در .env)
+
+    def exp(self):
+        return "auto" if isinstance(self.expand, str) and self.expand.lower() == "auto" else bool(self.expand) and self.expand != "false"
 
     def filters(self) -> dict | None:
         from datetime import datetime, time as dtime
@@ -59,6 +63,8 @@ class Ask(BaseModel):
         if self.entity and self.entity.strip():
             from textutils import normalize
             f["entities"] = [normalize(x) for x in re.split(r"[،,]", self.entity) if x.strip()]
+        if self.auto is False:
+            f["no_auto"] = True
         return f or None
 
 
@@ -441,7 +447,7 @@ def ask(b: Ask):
     if b.mode not in ("dense", "bm25", "hybrid", "hybrid_rerank"):
         raise HTTPException(400, "mode نامعتبر")
     try:
-        return search.answer(b.question, b.mode, k=b.k or None, expand=b.expand, sources=b.sources, filters=b.filters(), clean=b.clean)
+        return search.answer(b.question, b.mode, k=b.k or None, expand=b.exp(), sources=b.sources, filters=b.filters(), clean=b.clean)
     except Exception as e:
         raise HTTPException(500, f"{type(e).__name__}: {e}")
 
@@ -457,7 +463,7 @@ def ask_stream(b: Ask):
             yield json.dumps({"type": "stage", "text": "⚠️ یک ویدیو در حال پردازش است و Ollama هم‌زمان مشغول آن است؛ پاسخ کندتر می‌آید."},
                              ensure_ascii=False) + "\n"
         try:
-            for ev in search.answer_stream(b.question, b.mode, k=b.k or None, expand=b.expand, sources=b.sources, filters=b.filters(),
+            for ev in search.answer_stream(b.question, b.mode, k=b.k or None, expand=b.exp(), sources=b.sources, filters=b.filters(),
                                            clean=b.clean):
                 yield json.dumps(ev, ensure_ascii=False) + "\n"
         except Exception as e:

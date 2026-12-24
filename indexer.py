@@ -62,11 +62,26 @@ def _embed_ollama(texts: list[str]):
             raise ConnectionError(f"Ollama در {config.OLLAMA_URL} در دسترس نیست؛ برنامهٔ Ollama را اجرا کنید (ollama serve).") from e
         if r.status_code == 404 or (r.status_code >= 400 and "not found" in r.text.lower()):
             raise RuntimeError(f"مدل embedding {config.OLLAMA_EMBED_MODEL!r} روی Ollama نصب نیست؛ اجرا کنید: ollama pull {config.OLLAMA_EMBED_MODEL}")
+        if r.status_code == 400:
+            # bge-m3 روی Ollama برای بعضی متن‌ها NaN می‌دهد و کل دسته رد می‌شود: یکی‌یکی، و متن مشکل‌دار با فاصله‌گذاری تمیز یا کوتاه‌تر
+            out += [_embed_one_ollama(t) for t in texts[i:i + 16]]
+            continue
         r.raise_for_status()
         out += r.json()["embeddings"]
     v = np.asarray(out, dtype="float32")
     n = np.linalg.norm(v, axis=1, keepdims=True)
     return v / np.where(n == 0, 1, n)
+
+
+def _embed_one_ollama(t: str) -> list[float]:
+    import requests
+    for cand in (t, " ".join(t.split()), t + " .", t[:2000], t[:1000]):
+        body = {"model": config.OLLAMA_EMBED_MODEL, "input": [cand], "keep_alive": config.OLLAMA_KEEP_ALIVE}
+        r = requests.post(f"{config.OLLAMA_URL}/api/embed", json=body, timeout=config.OLLAMA_TIMEOUT)
+        if r.ok:
+            return r.json()["embeddings"][0]
+    r.raise_for_status()
+    raise RuntimeError(f"بردار ساخته نشد: {t[:80]!r}")
 
 
 def _query_prefix() -> str:

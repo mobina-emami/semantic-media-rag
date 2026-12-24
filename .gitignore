@@ -29,3 +29,4 @@ venv/
 *.v*bak
 local_only_changes.diff
 o.textContent)
+backups_*/

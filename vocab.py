@@ -307,9 +307,12 @@ def alias_line(payload_or_extra: dict) -> str:
 
 
 def index_text(text: str, extra: dict) -> str:
-    """متنی که بردار و BM25 از آن ساخته می‌شود: متن قطعه + خط واژه‌ها."""
+    """متنی که بردار و BM25 از آن ساخته می‌شود: (خط زمینه +) متن قطعه + خط واژه‌ها.
+    خط زمینه (extra["ctx"]، build_ctx.py): عنوان گفتار/داستان و نام‌های این بخش و بخش قبلی؛ فقط در بانک‌های __ctx هست."""
     line = alias_line(extra)
-    return f"{text}\n{line}" if line else text
+    text = f"{text}\n{line}" if line else text
+    ctx = (extra or {}).get("ctx")
+    return f"{ctx}\n{text}" if ctx and config.CONTEXT_LINE else text
 
 
 

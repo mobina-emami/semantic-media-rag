@@ -61,7 +61,7 @@ DATA_DIR = _rel(os.getenv("DATA_DIR", "data"))
 MEDIA_DIR = DATA_DIR / "media"
 FRAMES_DIR = DATA_DIR / "frames"
 TRANSCRIPT_DIR = DATA_DIR / "transcripts"
-QDRANT_PATH = DATA_DIR / "qdrant"
+QDRANT_PATH = Path(os.getenv("QDRANT_PATH")) if os.getenv("QDRANT_PATH") else DATA_DIR / "qdrant"   # بانک‌های آزمایشی: data/qdrant_exp
 PROCESSED_DB = DATA_DIR / "processed.json"
 DOCX_FONT = os.getenv("DOCX_FONT", "Tahoma")      # قلم خروجی Word (مثلاً B Nazanin یا Vazirmatn اگر نصب است)
 CHATS_DIR = DATA_DIR / "chats"                # رونوشت ویس‌های هر چت + نشانی فایل‌ها برای پخش
@@ -110,6 +110,14 @@ MAYBE_MIN = float(os.getenv("MAYBE_MIN", "0") or 0) or None   # کمترین ا�
 CLEAN_TEXT = os.getenv("CLEAN_TEXT", "0") == "1"          # متن نتایج با LLM از نظر املا اصلاح شود (کند؛ با مدل ترانه لازم نیست)
 CLEAN_MAX = int(os.getenv("CLEAN_MAX", "8"))              # حداکثر چند نتیجه اصلاح شود
 TERM_BONUS = float(os.getenv("TERM_BONUS", "0.25"))        # قطعه‌ای که خودِ واژهٔ کلیدی پرسش را دارد (Ice cream / آیس کریم) بالا بیاید
+CITE_CHECK = os.getenv("CITE_CHECK", "1") != "0"          # هر بیت/ادعای پاسخ در همان بخشی باشد که به آن ارجاع داده (شماره درست یا ادعا برداشته شود)
+ANSWER_CACHE = os.getenv("ANSWER_CACHE", "1") != "0"      # پاسخ پرسش تکراری از حافظه (با تغییر کتابخانه، مدل یا تنظیمات باطل می‌شود)
+CONTEXT_LINE = os.getenv("CONTEXT_LINE", "0") != "0"      # خط زمینهٔ هر بخش (عنوان و نام‌ها، build_ctx.py) در BM25 و بردار به کار رود
+PRF = os.getenv("PRF", "0") == "1"                         # بازخورد ربط کاذب (Rocchio): واژه‌ها و بردار ۵ نتیجهٔ اول به پرسش افزوده شود؛ بی‌LLM
+PRF_DOCS = int(os.getenv("PRF_DOCS", "5"))                  # چند نتیجهٔ اول «مرتبط فرضی» باشند
+PRF_TERMS = int(os.getenv("PRF_TERMS", "5"))                # چند واژهٔ پرامتیاز (tf·idf) از آن‌ها به پرسش افزوده شود
+PRF_BETA = float(os.getenv("PRF_BETA", "0.5"))              # Rocchio: q' = q + β·میانگین بردار اسناد مرتبط فرضی
+PRF_WEIGHT = float(os.getenv("PRF_WEIGHT", "0.2"))         # وزن فهرست‌های بازخورد در ترکیب RRF (پرسش اصلی = ۱)
 EXPAND_WEIGHT = float(os.getenv("EXPAND_WEIGHT", "0.35"))  # وزن نسخه‌های گسترش‌یافتهٔ LLM در برابر خودِ پرسش (=۱)؛ گسترش فقط اضافه می‌کند
 VISUAL_SLOTS = int(os.getenv("VISUAL_SLOTS", "2"))         # پرسش دربارهٔ جدول/نمودار/اسلاید: چند بخش تصویری حتماً در نتایج اول بیاید
 VISUAL_TABLE_KINDS = tuple(x.strip() for x in os.getenv("VISUAL_TABLE_KINDS", "table,chart,slide,image,diagram,text").split(",") if x.strip())
@@ -117,6 +125,11 @@ BM25_STEM = os.getenv("BM25_STEM", "1") != "0"                  # BM25 با ری
 LEX_BONUS = float(os.getenv("LEX_BONUS", "0.15"))          # بدون Reranker: پاداش تطبیق واژه (BM25) روی شباهت کسینوسی
 ANSWER_NEIGHBORS = int(os.getenv("ANSWER_NEIGHBORS", "1"))   # قطعهٔ قبل و بعد هر بخش هم به LLM داده شود (جمله‌های بریده کامل شوند)
 NEIGHBOR_CHARS = int(os.getenv("NEIGHBOR_CHARS", "500"))     # حداکثر نویسه از هر همسایه
+WHY_NEIGHBORS = int(os.getenv("WHY_NEIGHBORS", "4"))         # پرسش «چرا»: چند قطعهٔ پیش از هر بخش (دلیل معمولاً پیش از رویداد است)
+WHY_CHARS = int(os.getenv("WHY_CHARS", "2400"))              # پرسش «چرا»: حداکثر نویسهٔ بافت پیشین
+WHY_TWO_STAGE = os.getenv("WHY_TWO_STAGE", "0") != "0"      # ارزیابی ۱۴۰۵/۱۰/۰۳: یک‌مرحله‌ای بهتر و سریع‌تر بود (۴ از ۴)؛ پرسش «چرا»: اول دلیلِ گفته‌شده در هر بخش، بعد پاسخ از روی همین دلیل‌ها؛ 0 = خاموش
+WHY_NOTES_MODEL = os.getenv("WHY_NOTES_MODEL", "").strip()   # مدل مرحلهٔ اول (خالی = همان ANSWER_MODEL)
+WHY_TOP = int(os.getenv("WHY_TOP", "3"))                     # پرسش «چرا»: فقط برای این تعداد بخش اول (متن ورودی مدل زیاد بلند نشود)
 SHAHNAMEH_MEANINGS = os.getenv("SHAHNAMEH_MEANINGS", "1") != "0"  # معنی نثر بیت‌ها (گنجور) کنار شعر به مدل پاسخ داده شود؛ 0 = خاموش
 SHAHNAMEH_MAX_TOP = int(os.getenv("SHAHNAMEH_MAX_TOP", "2"))  # حداکثر تکهٔ متن شاهنامه (گنجور) در ۵ نتیجهٔ اول؛ 0 = بدون سقف
 SCENE_CAP = int(os.getenv("SCENE_CAP", "1"))               # حداکثر توصیف صحنه در ۵ نتیجه (مگر پرسش دربارهٔ تصویر باشد)
@@ -144,6 +157,10 @@ RERANK_MODEL = os.getenv("RERANK_MODEL", "none")          # پیش‌فرض خا
 RERANK_ENABLED = RERANK_MODEL.strip().lower() not in ("", "none", "0", "off")
 # امتیاز Reranker احتمال ۰ تا ۱ است ولی شباهت کسینوسی bge-m3 فشرده‌تر (معمولاً ۰.۳ تا ۰.۸)؛ پیش‌فرض‌ها متناسب با همان
 MIN_RELEVANCE = MIN_RELEVANCE or (0.2 if RERANK_ENABLED else 0.45)
+# دروازهٔ «پیدا نشد» در حالت ترکیبی: اگر بیشترین شباهت کسینوسی پرسش با بخش‌ها کمتر از این بود، مدل پاسخ اجرا نمی‌شود.
+# روی bge-m3 پرسش‌های منفی ۰٫۳۷ تا ۰٫۵۵ و پرسش‌های واقعی ۰٫۴۶ به بالا بودند (data/eval). ۰ = خاموش
+MIN_DENSE_SIM = float(os.getenv("MIN_DENSE_SIM", "0.45") or 0)
+CHARS_PER_TOKEN = float(os.getenv("CHARS_PER_TOKEN", "2.5"))   # برآورد محتاطانه برای فارسی (اندازه‌گیری روی Dorna2: حدود ۲٫۸)
 TIER_GAP = TIER_GAP or (0.12 if RERANK_ENABLED else 0.05)
 # رونویسی محلی با faster-whisper. پیش‌فرض: مدل فارسی «ترانه» (Taraneh، Whisper آموزش‌دیده روی ۱۵۶۰ ساعت گفتار فارسی)
 # taraneh-base (سریع) | taraneh-medium (پیشنهادی) | taraneh-large (دقیق‌ترین؛ روی GPU دو گیگی جا نمی‌شود) | small | large-v3-turbo | مسیر پوشه
@@ -201,7 +218,7 @@ COLLECTION = os.getenv("COLLECTION", "").strip() or collection_for(embed_id())
 
 # واژه‌های انگلیسیِ فارسی‌نوشته: ترانه «ice cream» را «آیس کریم» می‌نویسد. موقع ایندکس، LLM این واژه‌ها را پیدا می‌کند
 # و «آیس کریم = ice cream = بستنی» کنار قطعه ذخیره می‌شود (متن اصلی دست نمی‌خورد) تا جستجو با هر سه شکل پیدا کند.
-VOCAB_ALIASES = os.getenv("VOCAB_ALIASES", "1") == "1"            # برای گفتار ویدیو/صوت
+VOCAB_ALIASES = os.getenv("VOCAB_ALIASES", "0") == "1"            # برای گفتار ویدیو/صوت؛ پیش‌فرض خاموش (کتابخانهٔ فارسی شاهنامه واژهٔ انگلیسی ندارد و هر بخش یک درخواست LLM می‌خواست). ویدیوی فارسی-انگلیسی: VOCAB_ALIASES=1
 VOCAB_ALIASES_VOICE = os.getenv("VOCAB_ALIASES_VOICE", "0") == "1"  # برای ویس‌های چت (تعدادشان زیاد است؛ پیش‌فرض خاموش)
 VOCAB_VISUAL = os.getenv("VOCAB_VISUAL", "1") == "1"              # واژه‌های انگلیسی تصویر/فریم با ترجمهٔ فارسی (Ice cream = بستنی)
 LINK_FINDER = os.getenv("LINK_FINDER", "llm").strip().lower()   # llm: ریجکس + LLM انتخاب می‌کند | regex: فقط ریجکس (سریع، بدون LLM)
@@ -253,6 +270,15 @@ ENTITY_LABELS = [x.strip() for x in os.getenv("ENTITY_LABELS", "person,location,
 ENTITY_THRESHOLD = float(os.getenv("ENTITY_THRESHOLD", "0.5"))
 ENTITY_BATCH = int(os.getenv("ENTITY_BATCH", "8"))
 ENTITY_BONUS = float(os.getenv("ENTITY_BONUS", "0.1"))       # بخشی که نامِ آمده در پرسش (رستم) را دارد کمی بالاتر بیاید
+ENTITY_AUTO = os.getenv("ENTITY_AUTO", "1") != "0"           # نام آمده در پرسش (سیاوش) خودکار فیلتر شود؛ 0 = خاموش
+ENTITY_AUTO_GLINER = os.getenv("ENTITY_AUTO_GLINER", "1") != "0"   # تشخیص نام پرسش با GLiNER2 (به‌علاوهٔ فهرست نام‌های کتابخانه)؛ 0 = فقط فهرست
+ENTITY_AUTO_MIN = int(os.getenv("ENTITY_AUTO_MIN", "3"))     # نام باید دست‌کم در این تعداد قطعه آمده باشد تا فیلتر شود
+ENTITY_AUTO_MIN_HITS = int(os.getenv("ENTITY_AUTO_MIN_HITS", "5"))   # کمتر از این تعداد قطعهٔ فیلترشده: فیلتر سست‌تر یا بی‌فیلتر
+ENTITY_AUTO_SCOPE = os.getenv("ENTITY_AUTO_SCOPE", "source").strip().lower()   # source = فقط گفتارها/داستان‌ها/کتابی که از آن نام گفته‌اند (همهٔ بخش‌هایشان)؛ chunk = فقط بخش‌هایی که خود نام را دارند
+ENTITY_AUTO_SRC_MIN = int(os.getenv("ENTITY_AUTO_SRC_MIN", "2"))   # منبعی که نام دست‌کم در این تعداد بخشش آمده (یک اشارهٔ گذرا حساب نمی‌شود)
+ENTITY_SKIP_EXPAND = os.getenv("ENTITY_SKIP_EXPAND", "1") != "0"     # «گسترش خودکار»: نام فیلتر شد و پرسش کامل است => بدون گسترش LLM
+ENTITY_SKIP_EXPAND_WORDS = int(os.getenv("ENTITY_SKIP_EXPAND_WORDS", "4"))
+EXPAND_SHORT_WORDS = int(os.getenv("EXPAND_SHORT_WORDS", "3"))  # «گسترش خودکار»: پرسش بی‌نام با این تعداد واژه یا کمتر => گسترش با LLM
 
 # ---------- دست‌نوشتهٔ فارسی (عکس/اسکن) ----------
 HANDWRITING_OCR = os.getenv("HANDWRITING_OCR", "auto").strip().lower()   # auto = Bina اگر نصب است وگرنه مدل تصویری | bina | vision | off
